@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Crochet studio</title>
+<meta name="claude:search" content="A personal crochet studio app. Upload a photo of a crocheted piece, get the likely stitch, yarn and construction, enter body sizes, then follow a row-by-row pattern on a 3D model you can turn 360 degrees. It counts rows and stitches, plans colours, cables, ribs and zigzags, compares yarns and prices from shops in Israel, and guides blocking, sewing and washing. Soft pastel look. Also: crochet row counter, crochet pattern calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#432f45;--soft:#735c74;--acc:#b83762;--card:#fffdfb;--line:#ead9df;--butter:#fff0cf;--blush:#ffd9dc;--sky:#d3eaf6;--mint:#d9f0e0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;background:#ffe3dc;min-height:100vh;overflow-x:clip}body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(165deg,#fff0cf 0,#ffdfda 34%,#e6e4f5 66%,#d0ebf4 100%)}
+h1,h2,h3{font-family:"Gowun Dodum","Nunito Sans",sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,8vw,46px)}h2{font-size:25px}h3{font-size:19px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:#fff;cursor:pointer;font-weight:600}
+button.go{background:var(--acc);color:#fff}button.quiet{background:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:not([type=checkbox]):not([type=color]):not([type=range]),select,textarea{width:100%;min-height:46px;border:1px solid #d9c1ca;border-radius:14px;background:#fff;padding:9px 12px;font-size:16px}
+input[type=color]{width:48px;height:44px;border:0;border-radius:14px;background:none;padding:0}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none;margin:0}input[type=range]{accent-color:var(--acc);width:100%;min-height:32px}
+label{display:block;font-weight:600;font-size:14px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+a{color:var(--acc)}small,.s{font-size:14px;color:var(--soft)}
+.app{max-width:1200px;margin:auto;padding:16px 16px 60px;display:grid;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header p{font-size:14px;color:var(--soft)}
+.stage{position:relative;height:min(56vh,460px);border-radius:30px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fffdf8 0,#fff3ea 34%,#fbdfe4 70%,#dfe3f5 100%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage .views{position:absolute;left:10px;right:66px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.stage .views button,.stage .side button{background:#fffffff0;padding:6px 13px;font-size:14px}
+.stage .side{position:absolute;right:10px;top:10px;display:grid;gap:8px}.stage .side button{width:46px;height:46px;padding:0;font-size:20px;border-radius:50%}
+.stage .cap{position:absolute;left:18px;top:14px;right:70px;pointer-events:none}
+.stage .cap b{font:400 21px/1.15 "Gowun Dodum",sans-serif;display:block}
+.stack{display:grid;gap:14px}.card{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1 1 140px}.sb{justify-content:space-between}
+.card button:not(.go):not(.quiet):not(.pick):not([aria-pressed=true]){background:#fbe6ea}.card .count{background:#fdf1ec}.card .count button:last-child{background:var(--acc)!important}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pick{display:grid;gap:2px;text-align:start;padding:11px 13px;border-radius:18px;background:#fff;border:2px solid var(--line);font-weight:600;align-content:start}
+h4{margin:0;font-size:15px}.shr{display:flex;gap:8px;overflow-x:auto;padding:3px}.shr button{flex:0 0 96px;border-radius:18px;padding:6px 4px 8px;font-size:13px;line-height:1.2;border:2px solid var(--line);background:#fff!important}.shr button[aria-pressed=true]{border-color:var(--acc);background:#fff1f3!important}.shr svg{width:74px;height:70px;display:block;margin:0 auto 2px}.sws{padding:7px 7px 11px}.sws img{width:100%;aspect-ratio:280/190;object-fit:cover;border-radius:12px;display:block;margin-bottom:5px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo figure{margin:0}.duo img{width:100%;aspect-ratio:1.35;object-fit:cover;border-radius:14px;display:block}.duo figcaption{font-size:14px;padding-top:4px}.chip{min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 12px}.pick:disabled{opacity:.45}.yi{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px}.price{font:400 24px/1 'Gowun Dodum',sans-serif;white-space:nowrap}.pick small{font-weight:400;line-height:1.3}.pick[aria-pressed=true]{border-color:var(--acc);background:#fff1f3}
+.tabs{display:flex;gap:4px;background:#ffffffa8;border-radius:26px;padding:4px}.tabs button{flex:1;padding:6px 4px;background:none;font-size:15px}.tabs button[aria-selected=true]{background:#fff;color:var(--acc)}
+.parts{display:flex;gap:8px;overflow-x:auto;padding:3px}.parts button{flex:none;padding:8px 15px;font-size:14px}.parts button[aria-pressed=true]{background:var(--ink);color:#fff}
+.big{font:400 46px/1 "Gowun Dodum",sans-serif;font-variant-numeric:tabular-nums}
+.count{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;background:#fff;border-radius:22px;padding:12px 10px}
+.count button{width:54px;height:54px;border-radius:50%;padding:0;font-size:27px;background:var(--blush)}.count button:last-child{background:var(--acc);color:#fff}
+.bar{height:10px;border-radius:5px;background:#f3e2e6;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.now{background:var(--butter);border-radius:18px;padding:14px 16px;font-size:18px;line-height:1.4}
+.tip{background:var(--sky);border-radius:16px;padding:11px 14px;font-size:15px}.ok{background:var(--mint)}.warn{background:var(--blush)}
+#flat{width:100%;display:block;border-radius:18px;background:#fff;touch-action:pan-y}
+ol,ul{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+.step{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.step:first-of-type{border:0}
+.dot{width:24px;height:24px;border-radius:50%;border:3px solid var(--line)}.dot.on{border-color:var(--acc);background:var(--blush)}.dot.done{border-color:var(--acc);background:var(--acc)}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.sw{width:26px;height:26px;border-radius:50%;display:inline-block;flex:none;border:1px solid #0001}
+.proj{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;width:100%;text-align:start;border-radius:22px;padding:10px}
+.proj i{width:64px;height:64px;border-radius:16px;background-size:cover;background-position:center}
+.photo{width:100%;max-height:300px;object-fit:contain;border-radius:18px;background:#fff}
+.drop{display:grid;place-items:center;text-align:center;gap:4px;min-height:130px;border:2px dashed #d59bad;border-radius:22px;background:#fff8f6;cursor:pointer;padding:16px}.drop:focus-within{outline:3px solid var(--acc)}.drop input{position:absolute;opacity:0;width:1px!important;height:1px;min-height:0!important}
+dialog{border:0;border-radius:28px;padding:0;color:var(--ink);background:var(--card);width:min(560px,calc(100vw - 20px));max-height:86vh}dialog::backdrop{background:#432f4566}
+dialog .in{padding:20px;display:grid;gap:14px}.vid{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:4px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:22px;padding:10px 18px;z-index:9;max-width:92vw}
+@media(min-width:900px){.app{padding:26px 28px 70px}.two{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.two header{grid-column:1/-1}.stage{position:sticky;top:20px;height:calc(100vh - 150px);max-height:760px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="app two">
+<header><div><h1>Hello Shahd, <span lang="ko">화이팅!</span></h1><p id="sync">Opening your projects…</p></div><button id="home" data-a="home" hidden>All projects</button></header>
+<section class="stage" aria-label="3D model"><canvas id="gl"></canvas>
+<div class="cap"><b id="capT"></b><small id="capS"></small></div>
+<div class="side"><button data-a="videos" aria-label="Video help for this step">i</button><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button></div>
+<div class="views"><button data-a="view" data-v="0">Front</button><button data-a="view" data-v="1.57">Side</button><button data-a="view" data-v="3.14">Back</button><button data-a="open" id="openB">Take apart</button><button data-a="fin" id="finB">Finished look</button><button data-a="fab" id="fabB" hidden></button></div></section>
+<main id="main" class="stack"></main></div>
+<dialog id="dlg" aria-label="Details"><div class="in" id="dlgIn"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------- knowledge ---------- */
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),f1=n=>(Math.round(n*10)/10).toString();
+const TYPES={sweater:['Sweater','Back, front and two sleeves, sewn together'],cardigan:['Cardigan','Open front with a long band'],vest:['Vest','No sleeves, neat armhole edges'],hat:['Hat','One piece, worked round from the top'],scarf:['Scarf','One long rectangle, the easiest start'],bag:['Bag','Two panels and a strap']};
+const STI={sc:{n:'Single crochet',uk:'double crochet',ch:1,from:'2nd',turn:1,k:7,rnd:6,mm:12,look:'Dense and firm. Holds its shape.'},hdc:{n:'Half double crochet',uk:'half treble',ch:1,from:'2nd',turn:1,k:9.5,rnd:8,mm:10,look:'Soft, slightly ridged. Good for clothes.'},dc:{n:'Double crochet',uk:'treble',ch:2,from:'3rd',turn:2,k:12,rnd:12,mm:8,look:'Tall and drapey. Grows fastest.'}};
+const WT={sport:{n:'Sport',hook:3.5,m50:150,g:{sc:[22,25],hdc:[20,16],dc:[20,11]}},dk:{n:'DK (light)',hook:4,m50:120,g:{sc:[18,20],hdc:[17,13],dc:[17,9.5]}},worsted:{n:'Worsted (medium)',hook:5,m50:85,g:{sc:[15,17],hdc:[14,11],dc:[14,8]}},chunky:{n:'Chunky',hook:6.5,m50:55,g:{sc:[11,13],hdc:[10,8],dc:[10,5.5]}}};
+/* w,h = first-wash change assumed until the person washes a swatch */
+const FIB={mcotton:{n:'Mercerised cotton',w:-.01,h:-.02,pick:1,t:'Smooth, strong and the steadiest of the cottons in the wash.',care:'Wash at 30° or cooler, dry flat, no tumble dryer.'},linen:{n:'Linen or cotton–linen',w:0,h:-.01,pick:1,t:'Cool for summer. Stiff at first, softer after every wash.',care:'Wash at 30°, dry flat, no tumble dryer.'},merino:{n:'Superwash merino wool',w:.03,h:.05,pick:1,t:'Warm and soft. It usually grows a little instead of shrinking. The wool is treated so it does not felt.',care:'Gentle wool cycle, dry flat, never hang wet.'},cotton:{n:'Regular cotton',w:-.03,h:-.05,no:'It can lose a few percent in the first wash.',t:'Easy to find and soft, but it often shrinks in the first wash.',care:'Cold first washes, dry flat, no tumble dryer.'},wool:{n:'Untreated wool or alpaca',w:-.02,h:-.02,no:'It felts and shrinks with heat or rubbing.',t:'Lovely and natural, but hand wash only.',care:'Cool hand soak, no rubbing, dry flat.'},syn:{n:'Acrylic, polyester or a blend',w:0,h:0,no:'This is a synthetic yarn.',t:'Not a natural fibre.',care:'Follow the label.'}};
+/* surface looks. st: stitches it works with, g: change in stitches and rows per 10 cm, y: extra yarn, z: draw larger in the finished view */
+const TX={plain:{n:'Smooth',t:'The same simple stitch in every row. Best for a first project.',st:['sc','hdc','dc'],g:[1,1],y:1,z:1},
+knit:{n:'Knit look',t:'Rows of clear V shapes, like a shop jumper. Called waistcoat stitch.',st:['sc'],g:[.95,.95],y:1.05,z:1},
+rib:{n:'Vertical ribs',t:'Raised lines that run up the piece. Stretchy and warm.',st:['dc','hdc'],g:[1.05,1],y:1.2},
+cable:{n:'Cables',t:'Twisted ropes on a flat ground. For patient hands.',st:['dc'],g:[1.1,1],y:1.3},
+moss:{n:'Moss',t:'Small, even dots like woven cloth. Easy, with a soft fall.',st:['sc'],g:[.95,.9],y:.85,z:1},
+garter:{n:'Soft ridges',t:'Raised lines across the piece. Very easy, a little stretchy.',st:['sc','hdc','dc'],g:[1,.95],y:1,z:1},
+zigzag:{n:'Zigzag',t:'A second colour drawn as a wave. You carry two yarns.',st:['sc','hdc'],g:[1,1],y:1.25}};
+/* the cut of the garment. Every choice changes both the model and the rows */
+const SHP={neck:{crew:'Round',v:'V neck',turtle:'High collar',boat:'Wide',scoop:'Deep round'},sl:{long:'Long',q3:'Three-quarter',elbow:'To the elbow',short:'Short',none:'No sleeves'},ss:{taper:'Narrow at the wrist',straight:'Straight',balloon:'Balloon',bell:'Bell'},hem:{rib:'Ribbed edge',deep:'Deep ribbed edge',plain:'Plain edge'},cuff:{rib:'Ribbed cuff',deep:'Deep ribbed cuff',plain:'Plain cuff'}};
+const SHN={neck:'Neckline',sl:'Sleeve length',ss:'Sleeve shape',hem:'Lower edge',cuff:'Cuffs'};
+const shOf=p=>{const h={neck:p.type=='cardigan'?'v':'crew',sl:p.type=='vest'?'none':'long',ss:'taper',len:1,hem:'rib',cuff:'rib',...p.sh};if(p.type=='vest')h.sl='none';if(p.type=='cardigan'&&h.neck!='v')h.neck='crew';return h};
+const isTop=p=>['sweater','cardigan','vest'].includes(p.type),noSl=p=>shOf(p).sl=='none';
+const txOf=p=>TX[p.tx]?p.tx:'plain';
+const BODY={'Woman XS':[80,36,56,25,14.5,54,54],'Woman S':[86,37.5,57,27,15,56,55],'Woman M':[94,39.5,58,30,16,58,56],'Woman L':[104,42,59,34,17,60,57],'Woman XL':[114,44,60,38,18,62,57],'Man S':[92,43,62,31,17,66,57],'Man M':[100,45,63,33,17.5,68,58],'Man L':[108,47,64,36,18,70,59],'Man XL':[118,49,65,39,19,72,60],'Child 4 years':[58,27,36,18,12,40,51],'Child 8 years':[66,31,46,20,13,46,53],'Child 12 years':[78,35,54,23,14,52,54]};
+const MF=[['chest','Chest, around the fullest part'],['shoulder','Shoulder to shoulder'],['arm','Arm, shoulder to wrist'],['upper','Upper arm, around'],['wrist','Wrist, around'],['length','Length, neck to hem'],['head','Head, around']];
+const NEED={sweater:[0,1,2,3,4,5],cardigan:[0,1,2,3,4,5],vest:[0,1,3,5],hat:[6],scarf:[],bag:[]};
+const body=k=>Object.fromEntries(MF.map((f,i)=>[f[0],BODY[k][i]]));
+const FIT={slim:'Slim',regular:'Regular',over:'Oversize'},EASE={slim:2,regular:10,over:24};
+const SHOPS=[['Markovitch','https://www.markovitch.co.il/product-category/%D7%97%D7%95%D7%98%D7%99-%D7%A6%D7%9E%D7%A8-%D7%9C%D7%A1%D7%A8%D7%99%D7%92%D7%94/','Three shops in Haifa, delivers everywhere in Israel. Lists 100% cotton and a superwash merino marked as not shrinking.','mcotton merino linen'],['Leens Knit','https://www.leensknit.co.il/','Online shop. You can filter by cotton, linen, silk and merino, and by thickness.','mcotton merino linen'],['Gdil','https://gdil.co.il/','Shops in Jerusalem, Tel Aviv, Netanya and Haifa, plus home delivery.','mcotton merino'],['Hut Hashani','https://www.hut-hashani.com/','Online shop with cotton yarn in many colours.','mcotton'],['Frida','https://www.fridap.co.il/wool/','Shop in Ashdod and online. Has separate cotton, merino and linen pages.','mcotton merino linen']];
+const V=[
+{id:'vVMEnfilMTo',t:199,at:'3:19',n:'How to Crochet for Absolute Beginners',by:'Meema Makes',for:['base'],w:'How to hold the yarn and the hook.'},
+{id:'vVMEnfilMTo',t:371,at:'6:11',n:'Same video: the slip knot and chain',by:'Meema Makes',for:['base','row1'],w:'Make the slip knot, then the chain at 7:31.'},
+{id:'vVMEnfilMTo',t:789,at:'13:09',n:'Same video: single crochet',by:'Meema Makes',for:['sc'],w:'Slow single crochet, stitch by stitch.'},
+{id:'vVMEnfilMTo',t:1478,at:'24:38',n:'Same video: double crochet',by:'Meema Makes',for:['dc'],w:'Slow double crochet, stitch by stitch.'},
+{id:'xwrIkdz0KIo',n:'How to Half Double Crochet, Lesson 4',by:'HappyBerry Crochet',len:'9:32',for:['hdc'],w:'First row, next rows, and how to finish neatly.'},
+{id:'J9a2kR6O3gU',t:279,at:'4:39',n:'What is gauge in crochet',by:'Sigoni Macaroni',for:['swatch'],w:'How to measure your sample square.'},
+{id:'g4ojTm-wSVA',n:'Why You Should First Wash Your Gauge Swatch',by:'Two Brothers Blankets',len:'7:54',for:['swatch','wash'],w:'Why the sample goes in the wash before you start.'},
+{id:'8aK_OSjwECU',n:'Best Magic Ring Tutorial',by:'A Menagerie of Stitches',len:'4:39',for:['round'],w:'How to start a hat with no hole on top.'},
+{id:'mcyk3wgyWnw',n:'How to increase in double crochet',by:'WOOLANDTHEGANG',len:'1:48',for:['inc'],w:'Two stitches in one. The same idea works for every stitch.'},
+{id:'ejeL0nRC6Dw',n:'How to decrease in double crochet',by:'WOOLANDTHEGANG',len:'1:47',for:['dec'],w:'Turn two stitches into one, for the neck.'},
+{id:'6979knxSLKM',t:42,at:'0:42',n:'Correct Way to Change Yarn Color',by:'Crochet Guru',for:['color'],w:'Change colour cleanly. Hiding the tails is at 2:22.'},
+{id:'1rbTGdAEgoI',t:168,at:'2:48',n:'The blocking mistake I made as a beginner',by:'Mae Crochets',for:['block'],w:'Choose the right method for your fibre.'},
+{id:'1rbTGdAEgoI',t:659,at:'10:59',n:'Same video: wet blocking',by:'Mae Crochets',for:['block','wash'],w:'Watch a piece being wet, pinned and dried.'},
+{id:'-9AxpTnEsOA',n:'How to construct a drop shoulder sweater',by:'DoraDoes',len:'3:46',for:['join','plan'],w:'See how the flat pieces become a sweater.'},
+{id:'xzl7IpgTtXQ',n:'Mattress Stitch Seaming',by:'Tamara Kelly, Moogly',len:'3:02',for:['join'],w:'A seam that nearly disappears.'},
+{id:'agPHUFY3WDM',n:'How to Crochet the Waistcoat Stitch, in rows',by:"MJ's Off The Hook Designs",len:'7:32',for:['knit'],w:'Where the hook goes so the fabric looks knitted.'},
+{id:'cNSdYZxy3Xw',n:'Linen (Moss) Stitch tutorial',by:'Bella Coco',len:'6:46',for:['moss'],w:'The first three rows. After that it repeats.'},
+{id:'PAshLUWh62c',n:'Front Post and Back Post Stitches',by:'Heart Hook Home',len:'4:05',for:['rib','cable','edge'],w:'The raised stitch used in ribs, edges and cables.'},
+{id:'g5573ZdIx6U',n:'Front Post and Back Post half double crochet',by:'CreatiKnit',len:'5:32',for:['rib','edge'],w:'The same raised stitch, in half double crochet.'},
+{id:'RSNH3Le84-U',n:'Easy Beginner Cables Stitch Tutorial',by:'Gleeful Things',len:'14:10',for:['cable'],w:'See how one group of stitches crosses over the other.'},
+{id:'2VOKO7NBqjE',n:'Changing and carrying colors in flat tapestry crochet',by:'Long Story Designs',len:'9:00',for:['zigzag'],w:'Work with two yarns in one row without loops at the back.'},
+{id:'KUwlTZ2s7xM',t:158,at:'2:38',n:'How to sew in sleeves',by:'Crochet Done Right',for:['sleeve'],w:'Sewing the first sleeve into place.'}];
+
+/* ---------- pattern engine ---------- */
+function gauge(p){const x=TX[txOf(p)].g,g=WT[p.weight].g[p.stitch].map((v,i)=>v*x[i]),f=FIB[p.fibre]||FIB.mcotton,s=p.sw||{};const on=[+s.s||g[0],+s.r||g[1]];
+ const af=[+s.S||on[0]/(1+f.w),+s.R||on[1]/(1+f.h)];return{on,af,real:!!(+s.S&&+s.R)}}
+/* one letter per stitch, seen from the front. c: column, y: row */
+function opAt(q,p,c,y,r){const t=q.tx;if(y==0&&!q.rnd)return's';
+ if(y<(q.rib||0)&&q.post)return c%2?'K':'F';if(y<(q.rib||0))return'b';if(t=='plain'||q.geo.t=='hat'&&y<q.crown)return's';
+ const C=q.rnd?0:Math.floor(q.W/2),d=c-C;
+ if(t=='knit')return'w';if(t=='garter')return'b';if(t=='moss'){const j=c-r.x,k=q.rnd||y%2?j:r.n-1-j;return(k+r.n)%2?'s':'c'}
+ if(t=='rib')return((d+1)%6+6)%6<2?'F':'s';
+ if(t=='cable'){const k=((d+3)%14+14)%14;if(k<6)return c-k>=r.x&&c-k+6<=r.x+r.n?'X':'s';return k==9||k==10?'F':'s'}
+ if(t=='zigzag'){const w=Math.abs(((d%12)+12)%12-6);return((y-w)%14+14)%14<3?'2':'s'}return's'}
+const crossRow=(q,y)=>y>=(q.rib||0)+2&&y%6==4;
+function rowText(q,p,r){const St=p.stitch,rs=q.rnd||r.y%2==0,o=[];for(let j=0;j<r.n;j++)o.push(opAt(q,p,r.x+j,r.y,r));if(rs&&!q.rnd)o.reverse();
+ const rl=[];for(let i=0;i<o.length;){let k=o[i],n=1;while(o[i+n]==k&&!(k=='X'&&n==6))n++;rl.push(k+n);i+=n}
+ const nm=(k,n)=>k=='s'?`${n} ${q.tx=='zigzag'?'main colour':St}`:k=='2'?`${n} second colour`:k=='F'?`${n} ${rs?'front':'back'} post ${St}`:k=='K'?`${n} ${rs?'back':'front'} post ${St}`:k=='c'?'chain 1, skip 1':k=='X'?(crossRow(q,r.y)?'cross 6':`6 ${rs?'front':'back'} post ${St}`):`${n} ${St}`;
+ const T=rl.map(t=>nm(t[0],+t.slice(1)));if(q.tx=='moss'&&r.y>=(q.rib||0)&&r.y)rl.forEach((t,i)=>{if(t[0]=='s')T[i]='1 sc in the gap'});if(T.length>1&&q.tx=='moss'){if(rl[0][0]=='s')T[0]='1 sc in the first stitch';T[T.length-1]='1 sc in the last stitch'}
+ let b=[0,0,1];for(let u=1;u<=8;u++)for(let a=0;a<=8&&a+2*u<=T.length;a++){let k=1;while(a+(k+1)*u<=T.length&&T.slice(a,a+u).every((v,i)=>v==T[a+k*u+i]))k++;if(k>1&&(k-1)*u>(b[2]-1)*b[1]&&u>0)b=[a,u,k]}
+ const[a,u,k]=b;let t=u&&k>1?[...T.slice(0,a),`[${T.slice(a,a+u).join(', ')}] × ${k}`,...T.slice(a+u*k)].join(', '):T.join(', ');
+ if(o.includes('X')&&crossRow(q,r.y))t+='. Cross 6: skip 3 stitches, front post treble in each of the next 3, then go back in front of them and work a front post treble in each of the 3 you skipped';
+ return t}
+function dress(q,p){const St=p.stitch,rs=y=>q.rnd||y%2==0;q.rows.forEach(r=>{const y=r.y;if(y==0&&!q.rnd)return;if(q.geo.t=='hat'&&y<q.crown)return;const edge=y<(q.rib||0);if(edge&&!q.post)return;
+  let all=null;if(!edge){if(q.tx=='plain')return;if(q.tx=='knit')all=rs(y)?`1 ${St} in every stitch, with the hook between the two legs of the V`:`1 ${St} in every stitch, with the hook through the middle of the stitch, so the V stays on the front`;if(q.tx=='garter')all=`1 ${St} in the back loop only of every stitch`}
+  if(r.k=='inc'||r.k=='dec'||r.k=='neck'){const pl=!edge&&!!all;r.t=r.t.replace(new RegExp('1 '+St+' in every stitch'),'work the middle in pattern').replace(new RegExp('1 '+St+' in the rest'),'work the rest in pattern')+' '+(pl?`Pattern: ${all}.`:`The finished row reads: ${rowText(q,p,r)}.`)}
+  else r.t=(q.rnd?'':`Chain ${STI[St].turn}, turn. `)+(all||rowText(q,p,r))+'.'+(q.rnd?' Close with a slip stitch.':'')+(edge&&y==1?' This makes the stretchy edge.':'')})}
+const ord=n=>n+({1:'st',2:'nd',3:'rd'}[n]||'th');
+function build(p){
+ const G=gauge(p),T=STI[p.stitch],St=p.stitch,m=p.m,E=EASE[p.fit],over=p.fit=='over',slim=p.fit=='slim';
+ const S=(cm,min=4)=>Math.max(min,Math.round(cm*G.af[0]/10)),R=(cm,min=2)=>Math.max(min,Math.round(cm*G.af[1]/10));
+ const cw=n=>n*10/G.af[0],ch=n=>n*10/G.af[1],parts=[];
+ const turn=`Chain ${T.turn}, turn. `;
+ const first=n=>`Chain ${n+T.ch}. Work 1 ${St} in the ${T.from} chain from the hook, then 1 ${St} in every chain.`;
+ const each=`${turn}1 ${St} in every stitch.`;
+ const add=(id,name,W,H,rows,geo,o={})=>{rows.forEach((r,i)=>r.i=i);const q={id,name,W,H,rows,geo,cw:o.cw||cw(W),ch:o.ch||ch(H),tot:rows.reduce((a,r)=>a+r.n,0),...o};parts.push(q);return q};
+ const rect=(n,H,rib=0)=>Array.from({length:H},(_,y)=>({n,x:0,y,t:y==0?first(n):y<rib?`${turn}1 ${St} in the back loop only of every stitch. This makes the stretchy edge.`:each,k:y==0?'row1':''}));
+ const mk=(id,name,n,H,geo,o)=>add(id,name,n,H,rect(n,H,o&&o.rib),geo,o);
+ if(['sweater','cardigan','vest'].includes(p.type)){
+  const Wc=(m.chest+(noSl(p)?E*.8:E))/2,sh=shOf(p),L=m.length*sh.len+(over?4:slim?-1:0);let W=S(Wc,12);W+=W%2;const H=R(L,12),rib=sh.hem=='plain'?0:R((slim?6:5)*(sh.hem=='deep'?1.8:1));
+  const ad=m.upper/2+(slim?3:over?8:5),neckC=m.shoulder*({boat:.64,scoop:.56}[sh.neck]||.47),nd=Math.min(L*.4,m.shoulder*(p.type=='cardigan'&&sh.neck=='v'?.2:{crew:.2,turtle:.15,boat:.11,scoop:.36,v:.5}[sh.neck]));let nk=S(neckC,4);nk+=nk%2;const wc=cw(W);
+  mk('back','Back',W,H,{t:'panel',s:-1,a:-1,b:1},{rib});
+  const dec=(k,side)=>`${turn}Take ${k} stitch${k>1?'es':''} away at the ${side} edge: work 2 together there${k>1?`, ${k} times`:''}. 1 ${St} in the rest.`;
+  if(p.type!='cardigan'){
+   const nr=R(nd),B=H-nr,sw=(W-nk)/2,d=Math.min(sh.neck=='v'?nk/2:Math.round(nk*(sh.neck=='scoop'?.38:.24)),Math.max(1,nr*2-2)),n0=sw+d,rows=rect(W,B,rib);
+   for(const side of[0,1])for(let i=0;i<nr;i++){const q=Math.max(1,nr-1),n=sw+Math.round(d*(1-i/q)),pv=i?sw+Math.round(d*(1-(i-1)/q)):n;
+    rows.push({n,x:side?W-n:0,y:B+i,side,k:i==0?'neck':pv>n?'dec':'',t:i==0?(side?`Second shoulder. ${W-2*n0?`Leave the ${W-2*n0} middle stitches empty, join`:'Join'} the yarn in the next stitch${W-2*n0?'':' after the first shoulder'}. 1 ${St} in the last ${n} stitches.`:`First shoulder. ${turn}1 ${St} in the first ${n} stitches only, then stop. The rest waits.`):pv>n?dec(pv-n,'neck'):each})}
+   add('front','Front',W,H,rows,{t:'panel',s:1,a:-1,b:1},{rib,nd});
+  }else{
+   const N=S(wc/2-2,6),y0=H-R(sh.neck=='v'?ad:nd),cut=Math.round(nk/2);
+   for(const side of[0,1]){const at=y=>y<y0?N:N-Math.round(cut*(y-y0+1)/(H-y0));const rows=rect(N,H,rib);
+    rows.forEach((r,y)=>{r.n=at(y);r.x=side?N-r.n:0;const k=y?at(y-1)-r.n:0;if(k>0){r.k='dec';r.t=dec(k,'middle front')}});
+    const e=cw(N)/wc*2;add(side?'right':'left',side?'Front, right side':'Front, left side',N,H,rows,side?{t:'panel',s:1,a:1-e,b:1}:{t:'panel',s:1,a:-1,b:-1+e},{rib,nd})}
+  }
+  if(!noSl(p)){
+   const ez=slim?3:over?9:6,part={long:1,q3:.74,elbow:.52,short:.28}[sh.sl],limb=m.wrist+(m.upper-m.wrist)*Math.min(1,(1-part)*1.15);let cu=S(limb+(sh.sl=='long'?ez:ez*.8),8);cu+=cu%2;let tp=S(ad*2,cu+2);tp+=tp%2;const drop=(wc-m.shoulder)/2,sl=Math.max(sh.sl=='short'?8:14,(m.arm-drop)*part+(over?2:0)),Hs=R(sl,sh.sl=='short'?5:8),
+    cr=sh.cuff=='plain'||sh.ss=='bell'?0:Math.min(Hs-4,p.sh?R((slim?6:5)*(sh.cuff=='deep'?1.8:1)):R(slim?6:5)),av=Math.max(1,Hs-cr-2),ev=n=>2*Math.round(n/2),
+    at=y=>{if(sh.ss=='taper')return y<cr?cu:cu+2*Math.round((tp-cu)/2*Math.min(1,(y-cr+1)/av));const t=(y-cr)/Math.max(1,Hs-cr-1);
+     if(sh.ss=='straight'){const a=Math.max(cu,ev(tp*.82));return y<cr?(cr?cu:a):ev(a+(tp-a)*cl(t,0,1))}
+     if(sh.ss=='bell'){const a=ev(tp*1.3);return ev(a+(tp-a)*cl(t/.6,0,1))}
+     const a=ev(tp*1.28);return y<cr?cu:ev(a+(tp-a)*cl((t-.6)/.36,0,1))},wm=Math.max(tp,...Array.from({length:Hs},(_,y)=>at(y)));
+   for(const sd of[-1,1]){const rows=Array.from({length:Hs},(_,y)=>{const n=at(y),k=y?(n-at(y-1))/2:0,a=Math.abs(k);return{n,x:(wm-n)/2,y,k:y==0?'row1':k>0?'inc':k<0?'dec':'',t:y==0?first(n):k>3?`${turn}Make the sleeve wide in this one row: spread ${2*k} extra stitches evenly. That is about 2 ${St} in ${n/(2*k)<=2.3?'nearly every stitch':`every ${ord(Math.round(at(y-1)/(2*k)))} stitch`}, until you have ${n}.`:k>0?`${turn}${k+1} ${St} in the first stitch, 1 ${St} in every stitch, ${k+1} ${St} in the last stitch.`:k<0?`${turn}Take ${a} stitch${a>1?'es':''} away at each end: work 2 together ${a>1?a+' times':'once'} at the start and at the end. 1 ${St} in the rest.`:y<cr?`${turn}1 ${St} in the back loop only of every stitch.`:each}});
+    add(sd<0?'sleeveL':'sleeveR',sd<0?'Sleeve, left':'Sleeve, right',wm,Hs,rows,{t:'sleeve',s:sd,ad,hw:wc/2,L:ch(H)},{rib:cr,full:1,cuff:cw(at(0)),top:cw(tp)})}
+   mk; }
+  const late={late:1},rnd=(n,H)=>Array.from({length:H},(_,y)=>({n,x:0,y,k:'',t:(y==0?`Join the yarn at a seam. Work ${n} ${St} evenly around the edge.`:`Chain ${T.turn}. 1 ${St} in every stitch around.`)+' Close the round with a slip stitch in the first stitch.'}));
+  if(p.type=='cardigan'){const len=2*ch(H)+neckC,n=S(4,4);mk('band','Front band',n,R(len),{t:'ribbon',w:4,path:'band'},{...late,ribbon:1})}
+  else{const vn=sh.neck=='v',n=S(vn?neckC+2*Math.hypot(nd,neckC/2):neckC*2+nd*2.1,16),h=R(sh.neck=='turtle'?20:2.5),rw=rnd(n,h);if(vn)rw.forEach((r,y)=>{r.n=n-2*y;if(y)r.t=r.t.replace(' Close',' At the point of the V, work 2 together on each side of the middle. Close')});if(sh.neck=='turtle'&&p.stitch!='sc')rw.forEach((r,y)=>{if(y)r.t=`Chain ${T.turn}. Around: 1 front post ${St}, 1 back post ${St}, repeat. Close the round with a slip stitch.`});add('neck',sh.neck=='turtle'?'Collar':'Neck edge',n,h,rw,{t:'ring',path:'neck',w:sh.neck=='turtle'?10:3.2},{...late,full:1,rnd:1})}
+  if(noSl(p))for(const s of[-1,1]){const n=S(ad*2,16),h=R(2);add(s<0?'armL':'armR',s<0?'Armhole edge, left':'Armhole edge, right',n,h,rnd(n,h),{t:'ring',path:'arm',s,w:2},{...late,full:1,rnd:1})}
+  parts.dim={W:wc,L:ch(H),ad,neckC,nd,vd:sh.neck=='v'?ad:nd,neck:sh.neck,rib:ch(rib)};parts.sum=`${f1(wc*2)} cm around, ${f1(ch(H))} cm long`;
+ }else if(p.type=='hat'){
+  const C=m.head*(slim?.88:over?.97:.93),k=T.rnd,q=Math.max(4,Math.round(S(C)/k)),n=q*k,Hh=m.head*(over?.45:slim?.36:.39),H=Math.max(q+3,R(Hh));
+  const rows=Array.from({length:H},(_,y)=>({n:Math.min(y+1,q)*k,x:0,y,k:y==0?'round':y<q?'inc':'',t:y==0?`Make a magic ring. Work ${k} ${St} into the ring. Pull it closed.`:y<q?`Next round: ${y==1?`2 ${St} in every stitch.`:`1 ${St} in ${y-1} stitch${y>2?'es':''}, then 2 ${St} in the next. Repeat ${k} times.`}`:`1 ${St} in every stitch around.`}));
+  rows.forEach((r,y)=>{if(y)r.t+=' Close with a slip stitch.'+(y<q?` Chain ${T.turn} to start each round.`:'')});
+  add('hat','Hat',n,H,rows,{t:'hat',R:cw(n)/6.283,h:ch(H)},{full:1,rnd:1,cw:cw(n)});parts.sum=`${f1(cw(n))} cm around, ${f1(ch(H))} cm from the middle of the top to the edge`;
+ }else if(p.type=='scarf'){
+  const w=slim?16:over?32:22,l=slim?160:over?200:180;mk('scarf','Scarf',S(w),R(l),{t:'ribbon',w,path:'scarf',l},{ribbon:1});parts.sum=`${f1(parts[0].cw)} × ${f1(parts[0].ch)} cm`;
+ }else{
+  const w=slim?24:over?40:32,h=slim?26:over?40:34;mk('front','Front panel',S(w),R(h),{t:'bag',s:1});mk('back','Back panel',S(w),R(h),{t:'bag',s:-1});mk('strap','Strap',S(4,4),R(over?80:64),{t:'ribbon',w:4,path:'strap'},{ribbon:1});
+  parts.dim={W:parts[0].cw,L:parts[0].ch};parts.sum=`${f1(parts[0].cw)} × ${f1(parts[0].ch)} cm, strap ${f1(parts[2].ch)} cm`}
+ parts.forEach(q=>{q.tx=q.late||q.id=='strap'?'plain':txOf(p);q.post=p.tx!==undefined&&p.stitch!='sc';if(q.geo.t=='hat')q.crown=q.rows.filter(r=>r.n<q.W).length+1;q.by=[];q.rows.forEach(r=>(q.by[r.y]=q.by[r.y]||[]).push(r));if(!q.late)dress(q,p)});const tx=TX[txOf(p)];
+ parts.G=G;parts.tot=parts.reduce((a,q)=>a+q.tot,0);parts.met=Math.ceil(parts.tot*T.k*(1/G.on[0]*10)/100*1.15*tx.y/10)*10;parts.min=parts.tot/T.mm;
+ return parts}
+const blockHow=p=>p.fibre=='merino'||p.fibre=='wool'?['Lay the piece flat on a towel or foam mat.','Pin it to the size below. Do not stretch it.','Hold a steam iron 2–3 cm above it. Never press down.','Leave it pinned until it is cool and fully dry.']:['Soak the piece in cool water for about 15 minutes.','Press the water out in a towel. Do not twist.','Lay it flat and pin it to the size below.','Leave it until it is completely dry, often a full day.'];
+function steps(p,B){const a=[{id:'swatch',k:'swatch',n:'Make and wash a sample',how:[`With a ${WT[p.weight].hook} mm hook, make a square about 14 × 14 cm in ${STI[p.stitch].n.toLowerCase()}${txOf(p)!='plain'?`, with the ${TX[txOf(p)].n.toLowerCase()} pattern`:''}.`,'Count stitches and rows inside 10 cm.','Wash and dry it exactly as you will wash the finished piece.','Count again. Write both counts under Yarn & size.']}];
+ const M=B.filter(q=>!q.late),L=B.filter(q=>q.late);M.forEach(q=>a.push({part:q.id,n:q.name}));
+ const t=(id,k,n,how)=>a.push({id,k,n,how});
+ t('block','block','Block every piece',blockHow(p));
+ if(['sweater','cardigan','vest'].includes(p.type)){t('shoulders','join','Sew the shoulders',['Put the front and back together, right sides out, shoulders touching.','Join with mattress stitch, from the armhole to the neck.']);
+  if(!noSl(p)){t('sleeves','sleeve','Sew in the sleeves',['Open the body flat. Put the middle of the sleeve top on the shoulder seam.',`Pin it: it covers ${f1(B.dim.ad)} cm down each side.`,'Sew it on. Repeat on the other side.']);t('sides','join','Close the sides',['Fold the piece at the shoulders.','Sew one line from the cuff to the armpit, then down to the hem. Repeat.'])}
+  else t('sides','join','Close the sides',[`Leave ${f1(B.dim.ad)} cm open at the top for each arm.`,'Sew the rest of each side, down to the hem.'])}
+ if(p.type=='bag')t('sides','join','Close the bag',['Put the panels together, right sides out.','Join the two sides and the bottom. Leave the top open.','Sew the strap ends firmly inside the top of each side.']);
+ L.forEach(q=>a.push({part:q.id,n:q.name}));if(p.type=='cardigan')t('bandsew','join','Sew on the band',['Pin the band up one front, around the neck and down the other front.','Spread it evenly, then sew with mattress stitch.']);
+ t('ends','base','Hide the yarn tails',['Thread each tail on a blunt needle.','Weave it 5 cm one way, then back the other way. Cut.']);t('wash','wash','First wash and final shape',[FIB[p.fibre].care,'Shape it with your hands while damp. Dry flat.']);return a}
+
+/* ---------- colour ---------- */
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>{a=hx(a);b=hx(b);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const colOf=(p,id)=>p.col[id]||p.col.all;
+function colAt(p,q,y){const c=colOf(p,q.id),trim=c.trim||p.col.all.trim;if(trim&&(q.late||y<(q.rib||0)))return trim;if(c.mode=='solid')return c.c[0];if(c.mode=='stripes')return c.c[Math.floor(y/Math.max(1,c.k))%c.c.length];
+ const n=Math.max(2,c.k),b=Math.min(n-1,Math.floor(y/q.H*n))/(n-1)*(c.c.length-1),i=Math.min(c.c.length-2,Math.floor(b));return mix(c.c[i],c.c[i+1],b-i)}
+function bands(p,q){const o=[];q.rows.forEach((r,i)=>{const c=colAt(p,q,r.y),l=o[o.length-1];l&&l.c==c?l.b=i+1:o.push({c,a:i+1,b:i+1})});return o}
+
+/* ---------- state ---------- */
+const KEY='crochet-studio-1';let S={view:'home',pid:null,tab:'make',look:null,fin:false,open:false,draft:null,P:{},Y:{}},mem;
+try{mem=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(mem)S={...S,...mem,look:null};
+let db=null,uid=null,smp=null,assets=null,lim={},loaded=false,busy='',photoBlob=null,photoURL='',big=null,frag=null,pickC=-1,askA='',shopA='',undo=[],delArm=false;
+const fresh=()=>({type:'sweater',tx:'plain',sh:{},stitch:'hdc',weight:'dk',fibre:'mcotton',fit:'regular',who:'Me',pre:'Woman M',m:body('Woman M'),name:'',sw:{},col:{all:{mode:'gradient',c:['#f6b8c4','#fbe3b8','#b9dcec'],k:6}},pos:{},go:{},tasks:{},pace:40,cur:null});
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({view:S.view,pid:S.pid,tab:S.tab,draft:S.draft,P:S.P,Y:S.Y}))}catch(e){}};
+const cur=()=>S.view=='new'?S.draft:S.view=='proj'?S.P[S.pid]:null;
+let cacheK='',cacheB;const model=p=>{const k=JSON.stringify([p.type,p.stitch,p.weight,p.fibre,p.fit,p.m,p.sw,p.tx,p.sh]);if(k!=cacheK){cacheB=build(p);cacheK=k}return cacheB};
+const at=(p,q)=>{const a=p.pos[q.id]||{r:0,s:0},r=cl(a.r,0,q.rows.length);return{r,s:r<q.rows.length?cl(a.s,0,q.rows[r].n-1):0}};
+const doneSt=(p,q)=>{const a=at(p,q);let n=a.s;for(let i=0;i<a.r;i++)n+=q.rows[i].n;return n};
+const pct=(p,B)=>Math.round(B.reduce((a,q)=>a+doneSt(p,q),0)/B.tot*100);
+function sync(t){$('#sync').textContent=t}
+/* one write at a time per document; items changed on this device carry d:1 until stored */
+const sending={};
+async function push(kind,id){if(!db||!uid||!loaded)return;const key=kind+id;if(sending[key]){sending[key]=2;return}sending[key]=1;const o=S[kind][id];
+ try{sync('Saving…');const {d,...x}=o;const u=x.u;await db.doc(`data/users/${uid}/lists/${kind=='P'?'projects':'yarns'}/${id}`).set(JSON.parse(JSON.stringify(x)));if(S[kind][id]&&S[kind][id].u==u)delete S[kind][id].d;keep();sync('Saved')}catch(e){sync('Kept on this device. Saving online did not work yet.')}
+ const again=sending[key]==2;delete sending[key];if(again)push(kind,id)}
+const tm={};function save(kind='P',id=S.pid){const o=S[kind][id];if(!o)return keep();o.u=Date.now();o.d=1;keep();if(!db)sync('Kept on this device');clearTimeout(tm[kind+id]);tm[kind+id]=setTimeout(()=>push(kind,id),700)}
+async function erase(kind,id){delete S[kind][id];clearTimeout(tm[kind+id]);keep();if(db&&uid)try{await db.doc(`data/users/${uid}/lists/${kind=='P'?'projects':'yarns'}/${id}`).delete()}catch(e){toast('It could not be deleted online. Try again later.')}}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3800)}
+
+/* ---------- 3D ---------- */
+let R3,scene,cam,grp,ang=.45,tilt=.12,zoom=1,span={w:60,h:60,d:20},spin=true,mesh={},dirty=true,opn=0,goal=.45;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tex(q){const c=document.createElement('canvas');const Z=Math.min(1536,R3.capabilities.maxTextureSize);c.width=q.ribbon&&q.W<12?256:q.geo.t=='ring'?1024:Z;c.height=q.geo.t=='ring'?128:q.ribbon&&q.W<12?2048:Z;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+
+/* a stitch is drawn from strands of yarn: [x0,y0,cx,cy,x1,y1,radius,height]. The light comes from the top left. */
+const TILE={w:{a:1,s:[[.03,-.28,.2,.35,.5,.92,.235,0],[.97,-.28,.8,.35,.5,.92,.235,.02]]},
+s_sc:{a:.9,s:[[.2,1.12,.24,.7,.42,.3,.15,0],[.8,1.12,.76,.7,.58,.3,.15,0],[-.05,.2,.25,-.04,.55,.16,.15,.12],[.45,.14,.75,.34,1.05,.12,.15,.1]]},
+s_hdc:{a:1.3,s:[[.22,1.12,.26,.7,.44,.3,.15,0],[.78,1.12,.74,.7,.56,.3,.15,0],[.02,.62,.5,.4,.98,.52,.12,.13],[-.05,.16,.25,-.04,.55,.12,.14,.12],[.45,.1,.75,.28,1.05,.1,.14,.1]]},
+s_dc:{a:1.85,s:[[.36,1.1,.3,.7,.42,.2,.17,0],[.64,1.1,.72,.7,.58,.2,.17,0],[.14,.78,.5,.6,.86,.42,.12,.16],[-.05,.13,.25,-.03,.55,.1,.14,.12],[.45,.08,.75,.22,1.05,.08,.14,.1]]},
+b:{a:1,s:[[.15,1.1,.3,.8,.5,.5,.14,0],[.85,1.1,.7,.8,.5,.5,.14,0],[-.1,.36,.25,.1,.6,.32,.2,.3],[.4,.3,.75,.5,1.1,.26,.2,.28]]},
+c:{a:.95,s:[[-.1,.5,.2,.26,.62,.48,.2,.12],[.38,.46,.8,.7,1.1,.5,.2,.1]]},m:{a:.95,s:[[.12,-.02,.24,.5,.5,.95,.24,.2],[.88,-.02,.76,.5,.5,.95,.24,.22]]},
+F:{a:1.2,s:[[-.02,-.25,.2,.3,.52,1,.31,.5],[1.02,-.25,.8,.3,.48,1,.31,.52]]},K:{a:1.2,s:[[.05,.1,.5,.3,.95,.1,.16,0],[.05,.6,.5,.8,.95,.6,.16,0]]},
+R:{a:.55,s:[[.02,-.5,.12,.3,.2,1.4,.17,.3],[.33,-.5,.4,.3,.47,1.4,.17,.44],[.62,-.5,.68,.3,.74,1.4,.17,.42],[.9,-.5,.94,.3,.98,1.4,.15,.28]]}};
+const maps={},tiles=new Map;
+function relief(k){if(maps[k])return maps[k];const T=TILE[k],w=44,h=66,L=new Float32Array(w*h),A=new Float32Array(w*h),Z=new Float32Array(w*h).fill(-9),sh=(k=='R'?[0]:[-1,0,1]);
+ for(const q of T.s)for(const o of sh){const N=26;for(let i=0;i<N;i++){const t=i/(N-1),u=1-t,x=u*u*q[0]+2*u*t*q[2]+t*t*q[4]+o,y=(u*u*q[1]+2*u*t*q[3]+t*t*q[5])*T.a,r0=q[6],x0=Math.max(0,Math.floor((x-r0)*w)),x1=Math.min(w-1,Math.ceil((x+r0)*w));
+   for(let X=x0;X<=x1;X++)for(let Y=0;Y<h;Y++){const px=(X+.5)/w,py=((Y+.5)/h*1.5-.25)*T.a,dx=(px-x)/r0,dy=(py-y)/r0,d=dx*dx+dy*dy;if(d>1)continue;const nz=Math.sqrt(1-d),z=q[7]+nz*r0,j=Y*w+X;if(z<=Z[j])continue;Z[j]=z;
+    const dif=Math.max(0,-.46*dx-.56*dy+.69*nz),tw=.5+.5*Math.sin(t*34+dx*4.2+dy*2);L[j]=(.5+.62*dif)*(.9+.12*tw)*(d>.8?1-(d-.8)*1.3:1);A[j]=d>.86?(1-d)/.14:1}}}
+ return maps[k]={L,A,w,h}}
+function tile(k,col,faint){const id=k+col+(faint?1:0);let c=tiles.get(id);if(c)return c;if(tiles.size>500)tiles.clear();const M=relief(k);c=document.createElement('canvas');c.width=M.w;c.height=M.h;const g=c.getContext('2d'),I=g.createImageData(M.w,M.h),a=hx(faint?mix(col,'#ffffff',.62):col);
+ for(let i=0;i<M.L.length;i++){const l=faint?.72+M.L[i]*.28:M.L[i]*1.2,e=Math.max(0,l-1)*70;for(let n=0;n<3;n++)I.data[i*4+n]=Math.min(255,a[n]*Math.min(1.02,l)+e);I.data[i*4+3]=M.A[i]*255}g.putImageData(I,0,0);tiles.set(id,c);return c}
+/* the real fabric from the photo, laid over the model at its true size */
+const fabs={};function fabImg(p){const f=p.fab;if(!f||p.fabOff)return null;const src=f.id?'/_blob/'+f.id:f.src;let e=fabs[src];if(!e){e=fabs[src]={i:new Image};e.i.onload=()=>{e.ok=1;scene3()};e.i.onerror=()=>e.bad=1;e.i.src=src}return e.ok&&!e.bad?e:null}
+function fabTile(e,f,col){const raw=!col||far(col,f.c)<34,k=raw?'raw':col;e.t=e.t||{};if(e.t[k])return e.t[k];const w=e.i.width,h=e.i.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(e.i,0,0);if(!raw){const I=g.getImageData(0,0,w,h),a=hx(col),m=hx(f.c),M=m[0]*.3+m[1]*.59+m[2]*.11;for(let i=0;i<I.data.length;i+=4){const l=(I.data[i]*.3+I.data[i+1]*.59+I.data[i+2]*.11)/M;for(let n=0;n<3;n++)I.data[i+n]=Math.min(255,a[n]*Math.min(l,1)+Math.max(0,l-1)*90)}g.putImageData(I,0,0)}
+ return e.t[k]=c}
+function lay(p,q,c){const e=fabImg(p);if(!e||q.late||q.id=='strap')return;const f=p.fab,x=c.getContext('2d'),w=c.width,h=c.height,n=q.full?q.rows.reduce((a,r)=>a+r.n,0)/q.rows.length:q.W,cmW=q.full?q.cw*n/q.W:q.cw,sx=f.cm/e.i.width*w/cmW,sy=f.cm/e.i.width*h/q.ch,rh=h/q.H;
+ x.save();x.globalCompositeOperation='source-atop';for(let y=q.rib||0;y<q.H;){const col=colAt(p,q,y);let z=y+1;while(z<q.H&&colAt(p,q,z)==col)z++;const pt=x.createPattern(fabTile(e,f,f.multi?null:col),'repeat');if(pt.setTransform)pt.setTransform(new DOMMatrix([sx,0,0,sy,w/2,h]));x.fillStyle=pt;x.fillRect(0,h-z*rh,w,(z-y)*rh+.6);y=z}x.restore()}
+const second=(p,q)=>{const c=colOf(p,q.id);return c.x2||(c.mode=='solid'?c.c[1]:null)||'#b9dcec'};
+function paint(p,q,c,fin,edge){const x=c.getContext('2d'),w=c.width,h=c.height,H=q.H,a=at(p,q),rh=h/H;x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';
+ const f=fin&&TX[q.tx].z&&!q.late&&!q.ribbon?Math.max(1,Math.min(2.6,1.3/(q.cw/q.W))):1,base='s_'+p.stitch,c2=second(p,q);
+ const cell=(op,X,Y,W,Hh,col,on)=>{let k=op=='s'?q.tx=='moss'&&!q.late?'m':base:op=='2'?base:op=='X'?'K':op;x.drawImage(tile(k,op=='2'?c2:col,!on),X-W*.02,Y-Hh*.25,W*1.04,Hh*1.5)};
+ const bg=(col,on)=>on?mix(col,'#3a2338',.4):mix(col,'#ffffff',.5);
+ if(f>1){const hv=Math.max(1,Math.round(H/f)),rv=h/hv;for(let v=hv-1;v>=0;v--){const y=Math.min(H-1,Math.floor((v+.5)*H/hv)),R=q.by[y][0],n=Math.max(2,Math.round((q.full?R.n:q.W)/f/2)*2),W=w/n,Y=h-(v+1)*rv,col=colAt(p,q,y);x.fillStyle=bg(col,1);x.fillRect(0,Y,w,rv+1);
+   for(let j=0;j<n;j++){let op=opAt(q,p,R.x+1+j,y,R);if(q.tx=='moss'&&op!='b'&&op!='F'&&op!='K')op=(j+v)%2?'c':'s';if(y<q.rib&&q.post)op=j%2?'K':'F';if(y==0&&!q.rnd&&q.rib&&q.post)op=j%2?'K':'F';cell(op,j*W,Y,W,rv,col,1)}}
+  /* cut to the true outline */ x.globalCompositeOperation='destination-in';x.beginPath();if(!q.full)[0,1].forEach(sd=>{const L=q.rows.filter(r=>r.side===sd||r.side===undefined),P=[];if(!L.length)return;const sw=w/q.W;L.forEach(r=>P.push([r.x*sw,h-r.y*rh],[r.x*sw,h-(r.y+1)*rh]));for(let i=L.length-1;i>=0;i--){const r=L[i];P.push([(r.x+r.n)*sw,h-(r.y+1)*rh],[(r.x+r.n)*sw,h-r.y*rh])}x.moveTo(...P[0]);P.forEach(t=>x.lineTo(...t));x.closePath()});else x.rect(0,0,w,h);x.fill();x.globalCompositeOperation='source-over';return}
+ const ropes=[];
+ for(let i=q.rows.length-1;i>=0;i--){const r=q.rows[i],sw=q.full?w/r.n:w/q.W,x0=q.full?0:r.x*sw,Y=h-(r.y+1)*rh,col=colAt(p,q,r.y),done=fin||i<a.r,here=!fin&&i==a.r,left=q.rnd||r.y%2==1,isOn=j=>done||here&&(left?j<a.s:j>=r.n-a.s);
+  x.fillStyle=bg(col,done);x.fillRect(x0,Y-.5,r.n*sw,rh+1);for(let j=0;j<r.n;j++){const op=opAt(q,p,r.x+j,r.y,r);cell(op,x0+j*sw,Y,sw,rh,col,isOn(j));if(op=='X'&&(j==0||opAt(q,p,r.x+j-1,r.y,r)!='X'))ropes.push([x0+j*sw,Y,sw,col,isOn(j+2),r.y])}}
+ for(const top of[0,1])for(const[X,Y,sw,col,on,y]of ropes)for(const s0 of[1,-1]){const ph=Math.PI*(y-1.0)/6,der=-Math.sin(ph)*s0,o=Math.cos(ph)*s0*1.45;if((der<0?1:0)!=top&&!(Math.abs(der)<1e-6&&top))continue;x.save();x.translate(X+(3+o)*sw,Y+rh/2);x.rotate(Math.atan(-der*1.45*Math.PI/6*sw/rh)*-1);
+   const RW=sw*3.1,RH=rh*1.35;if(on){x.fillStyle='rgba(50,25,45,.28)';x.fillRect(-RW/2+sw*.35,-RH/2,RW,RH)}x.drawImage(tile('R',col,!on),-RW/2,-RH*.75,RW,RH*1.5);x.restore()}
+ const mark=(r,c0,lw)=>{const sw=q.full?w/r.n:w/q.W,x0=q.full?0:r.x*sw;x.strokeStyle=c0;x.lineWidth=lw;x.strokeRect(x0+1,h-(r.y+1)*rh+1,r.n*sw-2,Math.max(3,rh-2))};
+ if(!fin&&q.rows[a.r])mark(q.rows[a.r],'#b83762',Math.max(2,h/420));if(edge!==undefined&&q.rows[edge])mark(q.rows[edge],'#432f45',3)}
+const swc={};function swatch(tx,st,col,c2){const k=[tx,st,col,c2].join();if(swc[k])return swc[k];const a=TILE[tx=='knit'?'w':'s_'+st]?.a||1,W=tx=='cable'?20:tx=='zigzag'?24:14,sw=280/W,H=Math.max(6,Math.round(190/(sw*(tx=='moss'||tx=='garter'?1:tx=='rib'||tx=='cable'?1.35:a)))),rows=Array.from({length:H},(_,y)=>({n:W,x:0,y:y+20,i:y})),q={id:'all',W,H:H+20,rows,tx,geo:{t:'panel'},rib:0,cw:W*2,by:[],late:0};
+ const c=document.createElement('canvas');c.width=280;c.height=Math.round(190*(H+20)/H);paint({stitch:st,pos:{},col:{all:{mode:'solid',c:[col,c2]}}},q,c,true);const o=document.createElement('canvas');o.width=280;o.height=190;o.getContext('2d').drawImage(c,0,0);return swc[k]=o.toDataURL('image/jpeg',.85)}
+function grid(nu,nv,fn){const g=new THREE.BufferGeometry(),P=[],U=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){P.push(...fn(i/nu,j/nv));U.push(i/nu,j/nv)}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;I.push(a,b,d,a,d,c)}g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
+const sm=t=>{t=cl(t,0,1);return t*t*(3-2*t)};
+const bump=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
+/* the garment as it hangs on a body: rounded shoulders, a chest, a gathered lower edge and soft folds */
+function bodyPt(D,u,v,s){const g=D.W,au=Math.min(1,Math.abs(u)),rv=(D.rib||0)/D.L,f=sm((v-.6)/.38),t=cl((v-.56)/.44,0,1),fw=sm((v-.22)/.42),
+ k=(rv?(1-.1*(1-sm(v/(rv*1.25))))*(1+.045*bump(v,rv*1.5,.075)):1+.02*(1-v)),a=g*(.432+.068*fw)*k,b=(g*.225*Math.sqrt(Math.max(0,1-Math.pow(t,2.5)))+.3)*k,th=u*Math.PI/2,un=(D.neckC||0)/g,
+ free=(1-t*.75)*(rv?.25+.75*sm(v/(rv*2)):1),side=sm((au-.25)/.6),up=bump(v,.62,.2),lo=bump(v,rv*1.9+.05,.09),
+ fold=free*g*(.013*up*side*Math.sin(v*19-au*9+s)+.011*lo*Math.sin(u*15+s*1.7)+.006*Math.sin(u*6+v*8+s*2)+.004*Math.sin(u*17-v*21))*(1-au**6),
+ back=s<0&&un?-g*.075*sm((un*1.25-au)/(un*1.1))*sm((v-.8)/.2):0;
+ return[a*(Math.sin(th)*(1-f)+u*f),v*D.L-f*g*(.05*au+.085*sm((au-.5)/.5)),s*(b*Math.pow(Math.max(0,Math.cos(th)),.62)+fold)+back]}
+/* raised stitches really stand out from the surface */
+function lift(q,B,u,v){if(q.tx!='cable'&&q.tx!='rib')return 0;const c=u*q.W,yy=v*q.H,y=Math.min(q.H-1,Math.floor(yy)),R=q.by[y];if(!R)return 0;const r=R.find(r=>c>=r.x&&c<r.x+r.n)||R[0];let col=Math.floor(c);if(q.full){col=r.x+Math.floor(u*r.n)}const cc=q.full?r.x+u*r.n:c;if(col<r.x||col>=r.x+r.n)return 0;const op=opAt(q,null,col,y,r),st=q.cw/q.W;
+ if(op=='F')return y<(q.rib||0)?.16:st*.75;if(op!='X')return 0;const d=cc-(q.rnd?0:Math.floor(q.W/2)),k=(((d+3)%14)+14)%14,ph=Math.PI*(yy-1.5)/6,o=Math.cos(ph)*1.45,h=x=>Math.sqrt(Math.max(0,1-((k-3-x)/1.65)**2)),top=-Math.sin(ph);return st*(.35+1.5*Math.max(h(o)*(top<0?1:.72),h(-o)*(top<0?.72:1)))}
+function raise(g,nu,nv,fn,out){const P=g.attributes.position,N=g.attributes.normal,w=nu+1;let sg=0;for(let j=2;j<nv;j+=7)for(let i=2;i<nu;i+=5){const n=j*w+i,o=out(i/nu,j/nv,P.getX(n),P.getY(n),P.getZ(n));sg+=Math.sign(o[0]*N.getX(n)+o[1]*N.getY(n)+o[2]*N.getZ(n))}if(sg<0){const x=g.index.array;for(let i=0;i<x.length;i+=3){const t=x[i];x[i]=x[i+1];x[i+1]=t}g.index.needsUpdate=true;g.computeVertexNormals()}sg=1;
+ if(fn){for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const n=j*w+i,h=fn(i/nu,j/nv)*sg;if(h)P.setXYZ(n,P.getX(n)+N.getX(n)*h,P.getY(n)+N.getY(n)*h,P.getZ(n)+N.getZ(n)*h)}P.needsUpdate=true;g.computeVertexNormals()}g.userData.sg=sg;return g}
+function ribbon(path,w,nv=120,closed){return grid(6,nv,(u,v)=>{const a=path(cl(v-.004,0,1)),b=path(cl(v+.004,0,1)),c=path(v),tx=b[0]-a[0],ty=b[1]-a[1],tz=b[2]-a[2],o=(u-.5)*w;let nx=ty,ny=-tx,nz=0;const l=Math.hypot(nx,ny),f=Math.hypot(tx,ty,tz)||1;if(l/f<.25){nx=0;ny=1}else{nx/=l;ny/=l}return[c[0]+nx*o,c[1]+ny*o,c[2]+nz]})}
+function geom(q,B){const g=q.geo,D=B.dim;
+ const rel=(q.tx=='cable'||q.tx=='rib')&&!B.flat,LF=rel?(u,v)=>lift(q,B,u,v):null;
+ if(g.t=='panel'){const nu=rel?Math.min(210,q.W*2):72,nv=rel?Math.min(170,q.H*2):84;return[raise(grid(nu,nv,(u,v)=>bodyPt(D,g.a+(g.b-g.a)*u,v,g.s)),nu,nv,LF,(u,v,x)=>[x*.3,0,g.s*20]),[0,0,g.s*D.W*.42]]}
+ if(g.t=='sleeve'){const n=rel?Math.min(150,q.H*2):84,nu=rel?Math.min(150,q.W*2):56,ax=[],rl=(q.rib||0)/q.H,full=q.ch/45;let X=g.hw*.9,Y=D.L-g.ad*.5-D.W*.106,Z=0;for(let i=0;i<=n;i++){const t=i/n*Math.min(1.2,full),an=-(.82+.5*sm(t*2)-.08*sm((t-.5)/.4));ax.push([X,Y,Z,an]);X+=Math.cos(an)*q.ch/n;Y+=Math.sin(an)*q.ch/n;Z+=q.ch/n*.34*sm((t-.42)/.35)}
+  const wd=y=>{const c=cl(y*q.H-.5,0,q.H-1),i=Math.floor(c),a=q.rows[i].n,b=q.rows[Math.min(q.H-1,i+1)].n;return a+(b-a)*(c-i)};
+  return[raise(grid(nu,n,(u,v)=>{const i=n-Math.round(v*n),t=i/n,[x,y,z0,an]=ax[i],r=wd(v)*10/B.G.af[0]/6.283,f=sm(t*3.2),A=an*(.35+.65*f),th=u*6.283-1.571,cf=rl?(1-.12*(1-sm(v/(rl*1.2))))*(1+.1*bump(v,rl*1.55,.07)*Math.min(1,full)):1,el=bump(t,.5,.17)*full,fd=1+(rl?sm(v/(rl*2)):1)*(.05*el*Math.sin(v*42+Math.sin(th)*2.2)+.028*Math.sin(v*17+u*6.283)+.03*bump(v,rl*2.2,.08)*Math.sin(u*31.4+v*9))*f,h=r*(1.36-.36*f)*cf*fd,d=r*(.55+.45*f)*cf*fd,c=Math.sin(th)*h;return[g.s*(x-Math.sin(A)*c),y+Math.cos(A)*c,z0+Math.cos(th)*d]}),nu,n,LF,(u,v)=>{const[x,y,z0,an]=ax[n-Math.round(v*n)],th=u*6.283-1.571,c=Math.sin(th);return[-g.s*Math.sin(an)*c,Math.cos(an)*c,Math.cos(th)]}),[g.s*D.W*.3,0,0]]}
+ if(g.t=='hat'){const Q=g.R*1.571;return[grid(64,40,(u,v)=>{const s=v*g.h,t=u*6.283;let r=g.R,y=0;if(s<Q){r=Math.max(.15,g.R*Math.sin(s/g.R));y=g.R*Math.cos(s/g.R)}else y=-(s-Q);return[r*Math.sin(t),y,r*Math.cos(t)]}),[0,0,0],1]}
+ if(g.t=='bag')return[grid(24,24,(u,v)=>{const a=u*2-1;return[a*D.W/2,v*D.L,g.s*(1+5*(1-a*a)*Math.sin(Math.PI*(v*.75+.1)))]}),[0,0,g.s*14]];
+ const N=D&&D.neckC?D.neckC/2:0;
+ if(g.path=='neck'){const V=D.neck=='v',tall=g.w>6;return[raise(grid(144,12,(u,v)=>{const a=u*6.283,si=Math.sin(a),z=Math.cos(a),fr=z>0,X=N*1.02*si,yy=D.L-(fr?D.nd*(V?1-Math.abs(si):Math.pow(z,.62)):0),b=bodyPt(D,X/(D.W/2),yy/D.L,fr?1:-1),q=b[2],e=Math.sin(Math.PI*v);
+    let nx=-.42*si,ny=1,nz=-.3*Math.sign(z)*Math.pow(Math.abs(z),.5);if(V&&fr){nx=-si*1.5-(Math.abs(si)<.05?0:0);ny=.75;nz=0}const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
+    const w=tall?g.w*Math.sin(Math.min(1.5708,v*2.3)):g.w*v,pu=tall?1.5*Math.pow(e,.6)+(v>.68?-(v-.68)*4:0)+.35*Math.sin(u*31+v*9)*e:.65*e;if(tall){const m=sm(v*2.6),bx=[b[0],b[1]-.5,q+Math.sign(z)*.4],ex=[si*(N*.94+pu),D.L-2.5+w,z*(N*.66+pu)-1];return bx.map((c,i)=>c+(ex[i]-c)*m)}return[b[0]+nx*w*(tall?.45:1)+si*pu,b[1]-.5+ny*w,q+nz*w*(tall?.45:1)+Math.sign(z)*Math.pow(Math.abs(z),.6)*(pu+.3)]}),144,12,null,(u,v,x,y,z)=>[x,0,z]),[0,D.W*.3,0]]}
+ if(g.path=='arm'){const Y=D.L-D.W*.13-D.ad*.5;return[raise(grid(8,64,(u,v)=>{const a=v*6.283,x=D.W*.485+(u-.35)*g.w,e=Math.sin(Math.PI*u)*.5;return[g.s*x,Y+Math.sin(a)*(D.ad*.52+e),Math.cos(a)*(D.ad*.24+e)]}),8,64,null,(u,v,x,y,z)=>[0,y-Y,z]),[g.s*D.W*.3,0,0]]}
+ if(g.path=='band'){const y0=1-D.vd/D.L,pw=D.neck=='v'?1:.5,f=t=>{const L=D.L,tot=2*L+N*3,s=t*tot;const fr=(y,sd)=>{const v=y/L,u=v<y0?.06:.06+(N/(D.W/2)-.06)*Math.pow((v-y0)/(1-y0),pw),b=bodyPt(D,u,v,1);return[sd*b[0],b[1],b[2]+.7]};if(s<L)return fr(s,-1);if(s>L+N*3)return fr(tot-s,1);const a=(s-L)/(N*3)*3.1416,e=fr(L,1);return[-Math.cos(a)*e[0],e[1]+.8*Math.sin(a),e[2]-Math.sin(a)*3]};return[ribbon(f,g.w,160),[0,0,D.W*.65]]}
+ if(g.path=='strap')return[ribbon(t=>{const a=t*3.1416;return[-Math.cos(a)*D.W*.46,D.L-2+Math.pow(Math.max(0,Math.sin(a)),.75)*q.ch*.36,0]},g.w,80),[0,14,0]];
+ const l=q.ch,r=5,arc=Math.PI*r,leg=(l-arc)*.54;return[grid(8,160,(u,v)=>{const s=v*l,k=sm(v*1.15-.05),x=(u-.5)*q.cw+(k-.5)*q.cw*.75;if(s<leg)return[x,s-leg,r+Math.sin(s*.07+u*2)*1.2];if(s<leg+arc){const a=(s-leg)/r;return[x,Math.sin(a)*r,Math.cos(a)*r]}return[x,-(s-leg-arc),-r+Math.sin(s*.07+u*2)*1.2]}),[0,0,0]]}
+/* a halo of loose fibres around the yarn */
+const FUZZ=[`varying vec2 u;varying float r;uniform float h,s;void main(){u=uv;vec3 n=normalize(normalMatrix*normal)*s;vec4 p=modelViewMatrix*vec4(position+normal*h,1.);r=1.-abs(dot(n,normalize(-p.xyz)));gl_Position=projectionMatrix*p;}`,
+`varying vec2 u;varying float r;uniform sampler2D map;uniform vec2 k;uniform float o;float H(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
+void main(){vec4 c=texture2D(map,u);if(c.a<.5)discard;vec2 q=u*k;float w=N(q*.35)*6.;float n=max(N(vec2(q.x*2.6+w,q.y*.55)),N(vec2(q.x*.5,q.y*2.4+w)));float a=smoothstep(.72,.98,n)*(.1+.9*pow(r,1.6))*o;gl_FragColor=vec4(min(vec3(1.),c.rgb*1.12+.05),a);}`];
+let sceneK='',key3;
+function scene3(){if(!R3)return;const p=cur()||(S.view=='store'&&S.P[S.pid])||Object.values(S.P).sort((a,b)=>b.u-a.u)[0]||demo,B=model(p),fl=!!p.fab&&!p.fabOff&&(S.view!='proj'||S.fin),k=cacheK+p.type+fl+(S.view=='home'||S.view=='store'?'h':'');
+ if(k!=sceneK){sceneK=k;B.flat=fl;Object.values(mesh).forEach(o=>{grp.remove(o.m);o.m.children.forEach(f=>f.material.dispose());o.m.customDepthMaterial.dispose();o.m.geometry.dispose();o.m.material.map.dispose();o.m.material.dispose()});mesh={};
+  B.forEach(q=>{const[g,ex,flip]=geom(q,B),t=tex(q);if(flip){t.flipY=true;const uv=g.attributes.uv;uv.needsUpdate=true}const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.5,roughness:1,side:2,alphaTest:.45}));m.userData.id=q.id;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.45,side:2});
+   const sg=g.userData.sg;if(sg)[.18,.42].forEach((h,i)=>{const f=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{map:{value:t},h:{value:h*sg},s:{value:sg},k:{value:new THREE.Vector2(q.cw*5.5,q.ch*5.5)},o:{value:i?.5:.75}},vertexShader:FUZZ[0],fragmentShader:FUZZ[1],transparent:true,depthWrite:false,side:2}));f.renderOrder=2+i;m.add(f)});grp.add(m);mesh[q.id]={m,ex,q}});
+  const bx=new THREE.Box3().setFromObject(grp),c=bx.getCenter(new THREE.Vector3()),z=bx.getSize(new THREE.Vector3());grp.children.forEach(m=>{m.userData.o=[-c.x,-c.y,-c.z];m.position.set(-c.x,-c.y,-c.z)});span={w:Math.hypot(z.x,z.z*.6),h:z.y,d:z.z};const R=Math.hypot(z.x,z.y,z.z)*.62,sc=key3.shadow.camera;key3.position.set(-R*.75,R*1.05,R*1.5);sc.left=sc.bottom=-R;sc.right=sc.top=R;sc.near=R*.2;sc.far=R*4;sc.updateProjectionMatrix();key3.shadow.normalBias=R*.012;const sh3=grp.userData.sh;sh3.scale.set(z.x*.52,Math.max(z.z,14)*.9,1);sh3.position.y=-z.y/2-1.5}
+ const showAll=S.view!='proj'||S.fin,sel=S.view=='proj'&&!S.fin?p.cur:null;
+ B.forEach(q=>{const o=mesh[q.id];paint(p,q,o.m.material.map.image,showAll,S.look&&S.look.id==q.id?S.look.i:undefined);if(showAll)lay(p,q,o.m.material.map.image);o.m.material.map.needsUpdate=true;o.m.material.color.set(!sel||sel==q.id?'#ffffff':'#d9cfdb')});
+ const q=B.find(q=>q.id==p.cur);{const b=$('#fabB');b.hidden=!(p.fab&&showAll&&S.view!='home'&&S.view!='store');b.textContent=p.fabOff?'Fabric from my photo':'Drawn stitches'}$('#capT').textContent=S.view=='proj'?(S.fin?'The finished look':q?q.name:''):S.view=='new'?'Your '+TYPES[p.type][0].toLowerCase()+', live':p==demo?'A first example':p.name;
+ $('#capS').textContent=S.view=='proj'&&!S.fin?'Tap a part to choose it. Drag to turn.':B.sum+(fl?'. Fabric from your photo.':TX[txOf(p)].z&&p.type!='scarf'?'. Stitches drawn larger.':'');dirty=true}
+function start3(){try{R3=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true})}catch(e){R3=null}if(!R3){$('#capT').textContent='3D is not available in this browser';$('#capS').textContent='The flat drawing of each part still works.';return}
+ R3.outputEncoding=THREE.sRGBEncoding;R3.setPixelRatio(Math.min(2,devicePixelRatio||1));scene=new THREE.Scene;cam=new THREE.PerspectiveCamera(30,1,1,3000);grp=new THREE.Group;scene.add(grp,new THREE.HemisphereLight('#ffffff','#ecd3da',.66));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;const l=key3=new THREE.DirectionalLight('#fff6ea',.66);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.radius=4;scene.add(l,l.target);
+ {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),a=g.createRadialGradient(64,64,4,64,64,64);a.addColorStop(0,'rgba(110,60,90,.34)');a.addColorStop(1,'rgba(110,60,90,0)');g.fillStyle=a;g.fillRect(0,0,128,128);const o=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;scene.add(o);grp.userData.sh=o}const l2=new THREE.DirectionalLight('#dbe8ff',.22);l2.position.set(80,30,-90);scene.add(l2);
+ const cv=$('#gl'),ro3=new ResizeObserver(()=>{const w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro3.observe(cv.parentNode);
+ let d=null;cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,a:ang,t:tilt,m:0};spin=false;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.hypot(dx,dy)>6)d.m=1;ang=goal=d.a+dx*.011;tilt=cl(d.t+dy*.008,-1.2,1.35);dirty=true});
+ cv.addEventListener('pointercancel',()=>d=null);cv.addEventListener('pointerup',e=>{if(d&&!d.m&&S.view=='proj'){const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster;rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const h=rc.intersectObjects(grp.children).find(h=>{const o=mesh[h.object.userData.id],im=o.m.material.map.image,X=Math.floor(cl(h.uv.x,0,.999)*im.width),Y=Math.floor((1-cl(h.uv.y,.001,1))*im.height);return im.getContext('2d').getImageData(X,Y,1,1).data[3]>100});
+   if(h){const id=h.object.userData.id,q=mesh[id].q,y=Math.floor(h.uv.y*q.H);const c=q.rows.filter(w=>w.y==y),x=h.uv.x*q.W,w=c.find(w=>x>=w.x&&x<=w.x+w.n)||c[0];cur().cur=id;S.look=w?{id,i:w.i}:null;S.tab='make';save();render()}}d=null});
+ cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoom=cl(zoom*(1-e.deltaY*.004),.6,4);dirty=true},{passive:false});
+ const loop=()=>{requestAnimationFrame(loop);const to=S.open?1:0;if(Math.abs(to-opn)>.002){opn+=(to-opn)*(reduced?1:.14);dirty=true}if(Math.abs(goal-ang)>.002){ang+=(goal-ang)*(reduced?1:.16);dirty=true}if(spin&&!reduced&&!document.hidden){ang+=.0035;goal=ang;dirty=true}if(!dirty)return;dirty=false;
+  Object.values(mesh).forEach(({m,ex})=>{const o=m.userData.o;if(o)m.position.set(o[0]+ex[0]*opn,o[1]+ex[1]*opn,o[2]+ex[2]*opn)});const T=.268,D=(Math.max(span.h/2/T*1.5,span.w/2/T/cam.aspect*1.08)*(1+.32*opn)+span.d/2)/zoom;grp.userData.sh.visible=opn<.05;cam.position.set(Math.sin(ang)*Math.cos(tilt)*D,Math.sin(tilt)*D,Math.cos(ang)*Math.cos(tilt)*D);cam.lookAt(0,-span.h*.04/zoom,0);R3.render(scene,cam)};loop()}
+const face=id=>{const q=model(cur()).find(q=>q.id==id);if(!q)return;const v=q.geo.s==-1&&q.geo.t!='sleeve'&&q.geo.t!='ring'?3.14:.25*(q.geo.s||1);spin=false;goal=v+Math.round((ang-v)/6.2832)*6.2832;dirty=true};
+const demo={...fresh(),sh:{ss:'balloon',cuff:'deep'},tx:'cable',stitch:'dc',name:'Example',col:{all:{mode:'solid',c:['#f3c9cf','#fbe3b8'],k:6}}};
+
+/* ---------- screens ---------- */
+const picks=(k,o,v)=>o.map(([id,n,t])=>`<button class="pick" data-a="set" data-k="${k}" data-v="${id}" aria-pressed="${v==id}">${esc(n)}${t?`<small>${esc(t)}</small>`:''}</button>`).join('');
+const sel=(id,o,v,l,x='')=>`<label>${l}<select id="${id}" ${x}>${o.map(([a,b])=>`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+function icon(h,k){const L=h.len>1.12?88:h.len<.85?64:76,sl={long:1,q3:.76,elbow:.55,short:.33,none:0}[h.sl],ex=22-20*sl,ey=30+46*sl,w=h.ss=='bell'?11:h.ss=='straight'?9:6,bl=h.ss=='balloon'?9:0,nk={crew:'Q50 26 61 13',v:'L50 36 L61 13',boat:'Q50 18 66 13',scoop:'Q50 40 64 13',turtle:'Q50 19 61 13'}[h.neck],n0=h.neck=='boat'?34:h.neck=='scoop'?36:39,n1=100-n0;
+ const arm=sl?`<path d="M29 17 Q${(29+ex)/2-4-bl} ${(17+ey)/2-5} ${ex} ${ey} L${ex+w+5} ${ey+4} Q${36-bl*.2} ${(38+ey)/2} 33 40Z"/>`:'';
+ return`<svg viewBox="0 0 100 96" aria-hidden="true"><g fill="#f3c3cd" stroke="#8d3f5b" stroke-width="1.8" stroke-linejoin="round">${arm}<g transform="matrix(-1 0 0 1 100 0)">${arm}</g><path d="M${n0} 13 ${nk.replace(/61 13|64 13|66 13/,n1+' 13')} L71 17 L68 44 L69 ${L} L31 ${L} L32 44 L29 17Z"/>${h.neck=='turtle'?'<path d="M40 14 L41 3 Q50 1 59 3 L60 14 Q50 19 40 14Z"/>':''}${h.hem!='plain'?`<path d="M31 ${L-(h.hem=='deep'?13:7)} L69 ${L-(h.hem=='deep'?13:7)}" fill="none"/>`:''}</g></svg>`}
+function shapeUI(p){if(!isTop(p))return'';const h=shOf(p),B=model(p),row=(k,only)=>`<h4>${SHN[k]}</h4><div class="shr">${Object.entries(SHP[k]).filter(([v])=>!only||only.includes(v)).map(([v,n])=>`<button data-a="sh" data-k="${k}" data-v="${v}" aria-pressed="${h[k]==v}">${icon({...h,[k]:v},k)}<span>${n}</span></button>`).join('')}</div>`;
+ return`<div class="stack" id="shape">${row('neck',p.type=='cardigan'?['crew','v']:0)}${p.type=='vest'?'':row('sl',p.type=='cardigan'?['long','q3','elbow','short']:0)}${h.sl=='none'?'':row('ss')}<label>Body length: <b id="lenV">${f1(B.dim.L)}</b> cm<input type="range" id="slen" min="0.6" max="1.5" step="0.02" value="${h.len}"></label>${row('hem')}${h.sl=='none'||h.ss=='bell'?'':row('cuff')}</div>`}
+const txPick=p=>{const c=colOf(p,'all').c;return Object.entries(TX).map(([k,t])=>`<button class="pick sws" data-a="tx" data-v="${k}" aria-pressed="${txOf(p)==k}"><img src="${swatch(k,t.st.includes(p.stitch)?p.stitch:t.st[0],c[0],second(p,{id:'all'}))}" alt="">${t.n}<small>${t.t}</small></button>`).join('')};
+const stPick=p=>Object.entries(STI).map(([k,v])=>{const ok=TX[txOf(p)].st.includes(k);return`<button class="pick sws" data-a="set" data-k="stitch" data-v="${k}" aria-pressed="${p.stitch==k}" ${ok?'':'disabled'}><img src="${swatch('plain',k,colOf(p,'all').c[0],'#fff')}" alt="">${v.n}<small>${ok?v.look:'Not with this pattern'}</small></button>`}).join('');
+function suggest(p){if(p.type=='hat')return['regular','A hat should be a little smaller than the head so it stays on.'];if(p.type=='scarf')return[p.weight=='chunky'?'slim':'regular',p.weight=='chunky'?'Thick yarn already looks wide.':'Long enough to wrap once.'];if(p.type=='bag')return['regular','Fits a book, a bottle and a wallet.'];if(p.weight=='chunky')return['over','Thick yarn is stiff, so it needs room to move.'];if(p.type=='vest')return['regular','Room for a shirt underneath.'];if(p.weight=='sport')return['slim','Thin yarn drapes well close to the body.'];return['regular','Comfortable, and easy to correct if your stitches change.']}
+function sizeUI(p){const B=model(p),su=suggest(p),nd=NEED[p.type];
+ return`<div class="g2"><label>Who is it for<input id="who" data-f="who" value="${esc(p.who)}" maxlength="40"></label>${nd.length?sel('pre',[...Object.keys(BODY).map(k=>[k,k]),['Own','My own numbers']],p.pre,'Start from'):''}</div>
+ ${nd.length?`<div class="g2">${nd.map(i=>`<label>${MF[i][1]} (cm)<input id="m-${MF[i][0]}" data-m="${MF[i][0]}" type="number" inputmode="decimal" min="8" max="200" step="0.5" value="${p.m[MF[i][0]]}"></label>`).join('')}</div><small>The ready sizes are averages. Change any number to the real one.</small>`:''}
+ <div class="g3">${Object.keys(FIT).map(k=>{const b=k==p.fit?B:build({...p,fit:k});return`<button class="pick" data-a="set" data-k="fit" data-v="${k}" aria-pressed="${p.fit==k}">${FIT[k]}<small>${b.sum}${su[0]==k?'<br><b>My suggestion</b>':''}</small></button>`}).join('')}</div>
+ <p class="tip">${FIT[su[0]]}: ${su[1]} All sizes shown are after washing.</p>`}
+function home(){const L=Object.entries(S.P).sort((a,b)=>b[1].u-a[1].u);
+ return`<section class="card"><h2>${L.length?'What are we making today?':'Start with a photo'}</h2><p>${L.length?'Open a project to continue exactly where you stopped.':'Add a photo of something you love. You get the likely stitch, the yarn, the size and every row, on a model you can turn around.'}</p><button class="go" data-a="new">${S.draft?'Continue the new project':'Start a new project'}</button></section>
+ ${L.length?`<section class="stack">${L.map(([id,p])=>{const B=model(p),q=B.find(q=>q.id==p.cur)||B[0],a=at(p,q);return`<button class="proj" data-a="openp" data-id="${id}"><i style="background:${p.photo?`center/cover url('/_blob/${esc(p.photo)}')`:`linear-gradient(135deg,${p.col.all.c.map(esc).join(',')}${p.col.all.c.length<2?','+esc(p.col.all.c[0]):''})`}"></i><span class="stack" style="gap:5px"><b>${esc(p.name)}</b><small>${esc(q.name)}, row ${Math.min(a.r+1,q.rows.length)} of ${q.rows.length}${a.s?`, stitch ${a.s}`:''}</small><span class="bar"><i style="width:${pct(p,B)}%"></i></span></span></button>`}).join('')}</section>`:''}
+ <section class="card"><div class="row sb"><h3>My yarn</h3><button data-a="yarnadd">Add yarn</button></div>${yarnList()}</section><section class="card"><h3>Yarn store</h3><p>Compare ${CAT.length} yarns and prices from shops in Israel.</p><button data-a="store">Open the store</button></section>`}
+function yarnList(use){const L=Object.entries(S.Y);if(!L.length)return'<p class="s">Nothing here yet. Add the yarn you have, or one you like and may buy.</p>';
+ return['have','like'].map(k=>{const a=L.filter(y=>y[1].st==k);return a.length?`<div><b>${k=='have'?'I have':'I like'}</b>${a.map(([id,y])=>{const F=FIB[y.fibre];return`<div class="step"><span class="sw" style="background:${esc(y.color)}"></span><span><b>${esc(y.name)}</b><br><small>${esc(F.n)}, ${WT[y.weight].n}${y.m?`, ${+y.m} m`:''}${F.no?`. ${F.no}`:''}</small></span><span class="row" style="gap:2px">${use?`<button data-a="yuse" data-id="${id}">Use</button>`:`<button class="quiet" data-a="ydel" data-id="${id}" aria-label="Remove ${esc(y.name)}">Remove</button>`}</span></div>`}).join('')}</div>`:''}).join('')}
+const CAT=[
+["ALEGRO","Markovitch","","40 merino,30 microfiber?",200,160,"",55,"alegro"],
+["ALESSIA","Markovitch","","100 wool",50,300,"",23.5,"alessia"],
+["ALICANTE","Markovitch","Mondial","55 cotton,33 viscose,14 linen",50,125,"",18.5,"alicante-mondial"],
+["ALVERE","Markovitch","","35 alpaca,65 microfiber",200,520,"",69,"alvere"],
+["AMI","Markovitch","","100 acrylic",100,400,"",12.5,"ami"],
+["AMOR LINO","Markovitch","","50 alpaca,30 microfiber,20 linen",50,0,"",30,"amor-lino"],
+["ANDE","Markovitch","","100 alpaca",50,120,"3.5",27,"ande"],
+["ANNA","Markovitch","","100 acrylic",100,340,"",13,"anna"],
+["ANNA New","Markovitch","","100 microfiber",100,340,"3",13,"anna-new"],
+["AUSTRALIA","Markovitch","","100 merino",50,100,"4",17.5,"australia"],
+["AZIMUT","Markovitch","","100 merino",50,88,"4.5",25.8,"azimut"],
+["BABY","Markovitch","","100 wool",50,200,"2.5",22,"baby"],
+["BABY POLO","Markovitch","","100 microfiber",50,385,"2",12,"baby-polo"],
+["BABY PUFF","Markovitch","","100 microfiber",50,100,"5",12,"baby-puff"],
+["BAG'S","Markovitch","","90 wool,10 polyamide",50,50,"",13,"bags"],
+["BAMBI","Markovitch","","100 acrylic",100,380,"2.5",12.5,"bamby"],
+["BAMBOLINA","Markovitch","","50 wool,45 acrylic,5 polyamide",50,0,"",13.5,"bambolina"],
+["BASIC COTTON","Markovitch","","100 cotton",50,110,"4-5",13,"basic-cotton"],
+["BASIC COTTON PLUS","Markovitch","","100 cotton",100,130,"4-5",24,"basic-cotton-plus"],
+["BEN FATTO","Markovitch","","28 wool,72 microfiber",100,300,"",28,"ben-fatto"],
+["BINGO","Markovitch","","50 merino,50 acrylic",50,100,"",12,"bingo"],
+["BIO LANA","Markovitch","","100 organic wool",50,100,"5",17.9,"bio-lana"],
+["BIO SOFT","Markovitch","","100 organic cotton",100,140,"",31,"bio-soft"],
+["BRAZIL","Markovitch","","100 microfiber",50,175,"",15.5,"brazil"],
+["BREZZA","Markovitch","","100 cotton",200,900,"4-5",62,"brezza"],
+["BRISTOL TWEED","Markovitch","","50 wool,45 acrylic,5 viscose",50,90,"",16,"bristol-tweed"],
+["CABLE 4","Markovitch","","100 cotton",100,205,"4",31,"cable-4"],
+["CABLE 4 Print","Markovitch","","100 cotton",100,205,"4-4.5",35,"cable-4-print"],
+["CABLE 5","Markovitch","Mondial","100 cotton",50,200,"2.5-3.5",14.8,"cable-5-mondial"],
+["CABLE 5","Markovitch","Silke","100 cotton",50,170,"2.5-3",13,"cable-5-silke"],
+["CABLE 5 Print","Markovitch","Silke","100 cotton",50,170,"2.5-3",14.5,"cable-5-silke-print"],
+["CAIRO","Markovitch","","100 paper",100,180,"3-3.5",19,"cairo"],
+["CAMILLA","Markovitch","","100 superwash merino",50,0,"",20,"camilla"],
+["CANNA ZUCCHERO","Markovitch","","97 viscose,3 polyester",50,150,"",17,"canna-zucchero"],
+["CAREZZA","Markovitch","Mafil","75 mohair,25 silk",25,114,"",38.8,"carezza-mafil"],
+["CARRA","Markovitch","","55 cotton,36 microfiber,9 polyamide",50,150,"",19.5,"carra"],
+["CASHMIRETTE GOLD","Markovitch","","70 merino,10 cashmere,20 microfiber",50,0,"",27.8,"cashmirette-gold"],
+["CHEOPE","Markovitch","","100 cotton",50,135,"3",14.5,"cheope"],
+["CIPRIA","Markovitch","","40 wool,40 nylon,20 acrylic",50,90,"",17,"cipria"],
+["CLELIA","Markovitch","","30 wool,40 polyester?",50,145,"",16,"clelia"],
+["CONFETTO","Markovitch","","27 wool,25 alpaca,48 acrylic",150,300,"",44,"confetto"],
+["COTTON EXTRA","Markovitch","","60 cotton,40 acrylic",50,130,"",12,"cotton-extra"],
+["COTTON SOFT BIO Print","Markovitch","Mondial","100 organic cotton",50,180,"2.5",19.5,"cotton-soft-bio-print-mondial"],
+["COTTON SOFT","Markovitch","Mondial","100 cotton",50,180,"2.5-3",16.5,"cotton-soft-mondial"],
+["CRILLY New","Markovitch","","100 microfiber",50,133,"",6.9,"crilly-new"],
+["DIVA 5","Markovitch","","100 cotton",100,450,"1.5-3.5",28,"diva-5"],
+["DOLCE MOHAIR","Markovitch","","60 mohair,40 acrylic",50,150,"5-10",24.5,"dolce-mohair"],
+["DOPPIO RITORTO 8","Markovitch","","100 cotton",100,700,"1-1.5",29,"doppio-ritorto-812-3"],
+["DUPIO RITORTO 5","Markovitch","","100 cotton",100,470,"1.5",29,"dupio-ritorto-58-3"],
+["DUO COMFORT","Markovitch","","52 merino,40 cotton?",50,120,"",20,"duo-comfort"],
+["ECO BAG","Markovitch","","100 microfiber",300,135,"",55,"eco-bag"],
+["ELAN","Markovitch","","100 organic cotton",50,92,"6",15.5,"elan"],
+["ELISA Print","Markovitch","","60 merino,40 acrylic",100,228,"",39,"elisa-print"],
+["ESMERALDAS GOLD","Markovitch","","63 alpaca,37 acrylic",50,265,"",19.5,"esmeraldas-gold"],
+["ESTATE","Markovitch","","100 cotton",50,127,"3.5-4",13,"estate"],
+["FACE WOOL","Markovitch","","50 merino,50 acrylic",100,200,"",34,"face-wool"],
+["FIABA","Markovitch","","52 merino,48 microfiber",50,110,"",19.9,"fiaba"],
+["FILO DI SCOZIA 8","Markovitch","","100 cotton",50,340,"0.75",15,"filo-di-scozia-8"],
+["FIORDILANA","Markovitch","","75 wool,25 acrylic",50,100,"",17.5,"fiordilana"],
+["FIORE","Markovitch","","100 cotton",50,335,"0.75",15,"fiore"],
+["FOLLETTO","Markovitch","","100 microfiber",100,180,"4.5",20,"folletto"],
+["GIADA","Markovitch","","70 merino,30 silk",50,175,"",32,"giada"],
+["GIOIA BABY","Markovitch","","100 superwash wool",50,0,"",22.5,"gioia-baby"],
+["GLOBE UNI","Markovitch","","80 wool,20 polyester",50,87,"",13,"globe-uni"],
+["GOLF","Markovitch","","25 merino,75 microfiber",100,100,"",24,"golf"],
+["GONG","Markovitch","","100 cotton",50,128,"3.5-5",13,"gong"],
+["HABSBURG","Markovitch","","50 wool,50 acrylic",100,1200,"1",23,"habsburg"],
+["JUTA","Markovitch","","100 jute",100,65,"5.5-6.5",23,"juta-new"],
+["KASHMIR X","Markovitch","","97 recycled cashmere,3 recycled wool",25,75,"",39.8,"kashmir-x"],
+["KID MOHAIR","Markovitch","","80 mohair,20 nylon",25,230,"",24,"kid-mohair"],
+["KID SETA","Markovitch","","70 mohair,30 silk",25,210,"",36,"kid-seta"],
+["LAND","Markovitch","","50 wool,10 alpaca,40 acrylic",50,90,"",11,"land"],
+["LIBRA LUX","Markovitch","","100 cotton",50,20,"7",12,"libra-lux"],
+["LIEVE","Markovitch","","90 mohair,10 microfiber",50,140,"",41.5,"lieve"],
+["LIZA","Markovitch","","100 cotton",50,225,"1.5-3.5",13,"liza"],
+["LUCE","Markovitch","","100 microfiber",100,300,"4",24,"luce"],
+["LUCENTE","Markovitch","","50 cotton,50 viscose",50,90,"",20,"lucente"],
+["LULU","Markovitch","","30 merino,70 microfiber",100,140,"",29,"lulu"],
+["MALIBU","Markovitch","","75 cotton,25 linen",50,100,"",16.5,"malibu"],
+["MERINO 80","Markovitch","","55 merino,45 acrylic",100,80,"",26.5,"merino-80"],
+["MERINO ARAN","Markovitch","","50 merino,50 microfiber",250,500,"",57,"merino-aran"],
+["MERINO FRESH","Markovitch","","80 bamboo,20 merino",100,195,"",25,"merino-fresh"],
+["MERINO MIX SPORT 80","Markovitch","","80 merino,20 acrylic",50,125,"",13,"merino-mix-sport-80"],
+["MERINO PLUS","Markovitch","","52 merino,48 acrylic",100,125,"",22,"merino-plus"],
+["MERINO SPORT NEW","Markovitch","","100 wool",50,120,"4",17.9,"merino-sport-new"],
+["MICRO SOFT","Markovitch","","100 microfiber",100,220,"4.5",13.5,"micro-soft"],
+["MIAMI","Markovitch","","90 viscose,10 polyamide",50,125,"",10,"miami"],
+["MIRAGE","Markovitch","","50 wool,50 acrylic",50,125,"",11.9,"mirage"],
+["MOLTO BENE","Markovitch","","80 merino,20 microfiber",100,50,"",37,"molto-bene"],
+["NATURAL","Markovitch","","65 cotton,35 alpaca",50,110,"",17,"natural"],
+["NAVY","Markovitch","","60 cotton,40 acrylic",50,75,"",14,"navy"],
+["NILO-12","Markovitch","","100 cotton",100,678,"1-1.25",28,"nilo-12"],
+["NILO-8","Markovitch","","100 cotton",100,470,"1-1.25",28,"nilo-8"],
+["OXFORD","Markovitch","","100 wool",100,1200,"",39,"oxford"],
+["PANDA","Markovitch","","100 polyester",200,80,"10-12",36,"panda"],
+["PARACAS","Markovitch","","100 baby alpaca",50,180,"2.5",30,"paracas"],
+["PARIS","Markovitch","","38 alpaca,62 microfiber",50,125,"",22,"paris"],
+["PASTELLO","Markovitch","","60 wool,40 acrylic",50,100,"",14.7,"pastello"],
+["PEO 30","Markovitch","","100 superwash merino",50,100,"4-4.5",20,"peo-30"],
+["PEONIA","Markovitch","","100 microfiber",100,400,"",24,"peonia"],
+["PERLE-5","Markovitch","","100 cotton",50,221,"1.75",14.5,"perle-5"],
+["PERLE-8","Markovitch","","100 cotton",50,330,"0.75-1.5",14.5,"perle-8"],
+["PLAYA","Markovitch","","100 acrylic",100,330,"",19.5,"playa"],
+["POLARIS NEW","Markovitch","","70 merino,30 microfiber",50,100,"",17.9,"polaris-new"],
+["POLO","Markovitch","","50 merino,50 acrylic",50,0,"",16.8,"polo"],
+["PRESTIGIO","Markovitch","","80 mohair,20 polyamide",25,245,"",31,"prestigio"],
+["PRONTO","Markovitch","","100 acrylic",100,118,"",16,"pronto"],
+["REGINA","Markovitch","","100 merino",50,125,"3",15.8,"regina"],
+["RIALTO","Markovitch","","75 viscose,25 microfiber",50,115,"",12,"rialto"],
+["SCILLA","Markovitch","","100 cotton",50,100,"3",17.5,"scilla"],
+["SELENE","Markovitch","","50 merino,30 bamboo,20 polyamide",100,0,"",39,"selene"],
+["SETOSO","Markovitch","","70 merino,25 baby alpaca,5 polyamide",50,0,"",20,"setoso"],
+["SOAVE","Markovitch","","65 merino,25 baby alpaca,10 microfiber",50,0,"",35,"soave"],
+["SOLARE","Markovitch","","97 cotton,3 metallic",100,100,"",24,"solare"],
+["STREET","Markovitch","","55 wool,45 acrylic",50,175,"",17,"street"],
+["SUISSE","Markovitch","","70 wool,30 polyamide",50,150,"",15,"suisse"],
+["SUPER COLOR","Markovitch","","100 cotton",100,220,"3-4.5",24,"super-color"],
+["SUPER LUX","Markovitch","","97 merino,3 metallic",50,115,"",25,"super-lux"],
+["SUPER TWEED","Markovitch","","50 merino,30 alpaca,20 viscose",50,0,"",32,"super-tweed"],
+["SURF","Markovitch","","100 cotton",50,160,"3-3.5",14.5,"surf"],
+["TABATA","Markovitch","","100 wool",50,75,"7",15.9,"tabata"],
+["TOP WOOL","Markovitch","","100 merino",50,150,"4",21,"top-wool"],
+["TOSCANA","Markovitch","","70 jute,30 microfiber",100,330,"",28,"toscana"],
+["TUTTO MERINO","Markovitch","","100 merino",50,150,"3.5",21,"tutto-merino"],
+["TUTTO MERINO Print","Markovitch","","100 merino",50,150,"3.5",23,"tutto-merino-print"],
+["FINLAND","Gdil","Yarn Art","acrylic?",100,200,"",11,""],
+["VEGA","Gdil","Nako","acrylic?",100,0,"4-6",12,""],
+["ADORE anti-pilling","Gdil","Yarn Art","not stated?",100,280,"",13,""],
+["MERINO BULKY","Gdil","Yarn Art","merino in the name?",100,100,"6-7",14.9,""],
+["MERINO DE LUXE","Gdil","Yarn Art","merino in the name?",100,280,"4-5",17.5,""],
+["ASTRA","Gdil","Nako","acrylic?",100,0,"3-4",9,""],
+["VIZON","Gdil","Nako","acrylic?",0,0,"4-5",11,""],
+["ELIT BABY anti-pilling","Gdil","Nako","not stated?",0,0,"",15,""],
+["ALPAKA 70","Gdil","bbb Italy","alpaca in the name?",50,80,"",15.5,""],
+["FLUFFY ALPACA","Gdil","Luxury Yarns","merino, alpaca, tencel?",100,300,"",48,""],
+["ANDE baby alpaca and merino","Gdil","bbb Italy","alpaca, merino?",50,100,"",19.5,""],
+["PREMIERE","Gdil","bbb Italy","merino in the name?",50,125,"",27,""],
+["YAK, cashmere and silk","Gdil","Luxury Yarns","yak, cashmere, silk?",100,750,"",75,""],
+["MILADY","Gdil","Luxury Yarns","alpaca in the name?",100,0,"",55,""],
+["LANA SILK","Gdil","Luxury Yarns","wool, silk?",100,500,"",45,""],
+["SOFT DREAM kid mohair","Gdil","bbb Italy","mohair, silk?",25,210,"",38,""],
+["MOHAIR DELICATE","Gdil","Nako","mohair in the name?",100,0,"",15,""],
+["SPAGHETTI","Gdil","Nako","not stated?",100,60,"",12,""],
+["SHANTUNG LINO","Gdil","Luxury Yarns","silk, linen?",100,400,"",55,""],
+["CASBA shiny cotton","Gdil","bbb Italy","cotton?",50,127,"",14.5,""],
+["AMIGURUMI shiny cotton","Gdil","bbb Italy","cotton?",50,136,"",13.9,""],
+["COCO LUX","Gdil","Luxury Yarns","silk?",100,4000,"",53,""],
+["LINEN SOFT","Gdil","Yarn Art","linen, viscose, cotton?",100,0,"",24.9,""],
+["LUXOR","Gdil","Yarn Art","cotton?",50,125,"",12,""],
+["SUMMER","Gdil","Yarn Art","cotton, viscose?",100,350,"",19.9,""],
+["SUMMER DREAM","Gdil","Yarn Art","cotton, viscose?",100,350,"",21.9,""],
+["BALI","Gdil","bbb Italy","cotton?",100,170,"",28.5,""],
+["VIRGOLA for bags","Gdil","Luxury Yarns","cotton?",200,260,"",39,""],
+["FRESCOLINO linen cone","Gdil","Luxury Yarns","linen?",300,900,"",69,""],
+["BOUQUET UNICOLOR","Gdil","Yarn Art","cotton?",100,200,"",17,""],
+["BOUQUET changing colours","Gdil","Yarn Art","cotton?",250,500,"",52,""],
+["BEGONIA","Gdil","Yarn Art","cotton?",50,169,"",11.9,""],
+["VIOLET","Gdil","Yarn Art","cotton?",50,282,"",10.5,""],
+["LILY","Gdil","Yarn Art","cotton?",50,0,"",12.5,""],
+["FLOWERS changing colours","Gdil","Yarn Art","cotton?",250,1000,"",57.5,""],
+["COTTON BABY SOFT","Gdil","bbb Italy","cotton?",50,179,"",14.5,""],
+["JEANS","Gdil","Yarn Art","cotton in the name?",50,160,"3-3.5",9.9,""],
+["JEANS PLUS","Gdil","Yarn Art","cotton in the name?",100,160,"",17.5,""],
+["JEANS BAMBOO","Gdil","Yarn Art","bamboo in the name?",50,150,"",8.5,""],
+["BABY COTTON","Gdil","Yarn Art","cotton in the name?",50,165,"",9.9,""],
+["CREATIVE thick cotton","Gdil","Yarn Art","cotton?",50,85,"",10.9,""],
+["FILO DI SCOZIA 5","Gdil","bbb Italy","cotton?",50,226,"",15,""],
+["FILO DI SCOZIA 8","Gdil","bbb Italy","cotton?",50,338,"",15,""],
+["RAMIE","Gdil","Luxury Yarns","ramie?",100,200,"",35,""],
+["SYMPHONY","Gdil","Yarn Art","cotton, viscose?",50,125,"",9.5,""],
+["PAPIRO raffia","Gdil","Yarn Art","raffia?",100,130,"",24,""],
+["GRANDINO","Gdil","Luxury Yarns","100 wool",0,0,"",45,""],
+["VICTORIA","Gdil","Luxury Yarns","merino in the name?",250,3750,"",89,""],
+["SUPER SOFT","Gdil","Lana Gatto","not stated?",0,0,"",27,""],
+["Double Sunday, DK","Leens Knit","Sandnes Garn","100 merino",0,0,"",40,""],
+["Sunday, fingering","Leens Knit","Sandnes Garn","100 merino",0,0,"",35,""],
+["Peer Gynt, DK","Leens Knit","Sandnes Garn","100 wool",0,0,"",35,""],
+["Tynn Silk Mohair, lace","Leens Knit","Sandnes Garn","57 mohair,28 silk,15 wool",0,0,"",45,""],
+["Bio Love, sport","Leens Knit","Rosarios 4","100 organic cotton",0,0,"",19.99,""],
+["For Nature, DK","Leens Knit","Rosarios 4","100 organic cotton",0,0,"",25,""],
+["Allino, sport","Leens Knit","BC Garn","linen, cotton?",0,0,"",29.9,""],
+["Bourette for dyeing, DK","Leens Knit","BC Garn","100 silk",0,0,"",79,""],
+["Tides, fingering","Leens Knit","Holst Garn","70 wool,30 silk",0,0,"",26,""],
+["Highland, sock","Leens Knit","Holst Garn","80 wool,20 nylon",0,0,"",29,""],
+["Whirl, fingering","Leens Knit","Scheepjes","60 cotton,40 acrylic",0,0,"",90,""],
+["Jeans","Leens Knit","Yarn Art","not stated?",0,0,"",10.9,""],
+["Jeans Plus","Leens Knit","Yarn Art","not stated?",0,0,"",16.9,""],
+["Rios, worsted","Leens Knit","Malabrigo","wool?",0,0,"",59.9,""],
+["Rasta, super bulky","Leens Knit","Malabrigo","wool?",0,0,"",85,""],
+["Odelia Plus","Frida","","not stated?",0,0,"",9.9,""],
+["Baby Cotton","Frida","Gazzal","cotton in the name?",0,0,"",12.9,""],
+["Baby Cotton XL","Frida","Gazzal","cotton in the name?",0,0,"",14.9,""],
+["Organic Baby Cotton","Frida","Gazzal","organic cotton in the name?",0,0,"",14.9,""],
+["Giza Mat","Frida","Gazzal","cotton in the name?",0,0,"",10.9,""],
+["Baby Cotton","Frida","Yarn Art","cotton in the name?",0,0,"",12,""],
+["Jeans","Frida","Yarn Art","not stated?",0,0,"",8.9,""],
+["Jeans Plus","Frida","Yarn Art","not stated?",0,0,"",17.9,""],
+["Lily","Frida","Yarn Art","cotton in the name?",0,0,"",11.9,""],
+["Bouquet Unicolor","Frida","Yarn Art","cotton in the name?",0,0,"",17.9,""],
+["Deluxe Bamboo","Frida","Himalaya","bamboo in the name?",0,0,"",22.9,""],
+["Linen Soft","Frida","Yarn Art","linen in the name?",0,0,"",28.9,""],
+["Cotton Royal","Frida","Fibra Natura","cotton in the name?",0,0,"",29.9,""],
+["Eco Cotton Baby","Frida","","cotton in the name?",0,0,"",5.9,""],
+["Glossy","Frida","Lana Gatto","not stated?",0,0,"",29.9,""],
+["Alpine Alpaca","Frida","","alpaca in the name?",0,0,"",38.9,""],
+["Everyday Super Lux","Frida","Himalaya","not stated?",0,0,"",18.9,""],
+["Odelia Plus, mercerised","Besrigata","","100 mercerised cotton",0,0,"",15,""],
+["Emma Doll, mercerised","Besrigata","","mercerised cotton?",0,0,"",24,""],
+["Lily, mercerised","Besrigata","Yarn Art","mercerised cotton?",0,0,"",18,""],
+["Luxor","Besrigata","Fibra Natura","100 cotton",0,0,"",15,""],
+["Nela Mini, mercerised","Besrigata","Vitalgo","mercerised cotton?",0,0,"",20,""],
+["Baby Cotton","Besrigata","Yarn Art","cotton, acrylic?",0,0,"",15,""],
+["Merinocot","Besrigata","Lana Gatto","cotton, merino?",0,0,"",23,""],
+["Summer Dream","Besrigata","Yarn Art","cotton, viscose?",0,0,"",25,""],
+["Cotton Cashmere","Besrigata","Katia","cotton, cashmere in the name?",0,0,"",55,""],
+["Everyday Bebe Lux","Besrigata","Himalaya","not stated?",0,0,"",19,""],
+["Everyday New Tweed","Besrigata","Himalaya","not stated?",0,0,"",27,""],
+["Hila cotton","Hobby 3","Hila","100 cotton",50,125,"3-3.5",10.9,"https://www.hobby-3.co.il/%D7%97%D7%95%D7%98-%D7%9B%D7%95%D7%AA%D7%A0%D7%94--%D7%94%D7%99%D7%9C%D7%94--64772"],
+["Catona 50 g","Yarn.co.il","Scheepjes","100 mercerised cotton",50,125,"3.25-3.75",14,"https://www.yarn.co.il/he/yarn/scheepjes-catona-50g"],
+["Cotton, many colours","Kalanit Srigim","","100 cotton",50,125,"2.5-3.5",13.5,"https://www.kalanit-srigim.com/product-page/%D7%9B%D7%95%D7%AA%D7%A0%D7%94-%D7%97%D7%95%D7%9D"],
+["NELA Mini","Hut Hashani","Vitalgo","cotton in the name?",0,0,"",19,"https://www.hut-hashani.com/"],
+["Yarn Art Jeans","Hut Hashani","Yarn Art","not stated?",0,0,"",12,"https://www.hut-hashani.com/"],
+["Imperial Merino","Bernina","Yarn Art","100 merino",50,100,"4.5-5.5",25,"https://www.bernina.co.il/product/%D7%97%D7%95%D7%98%D7%99-%D7%A1%D7%A8%D7%99%D7%92%D7%94-100-%D7%A6%D7%9E%D7%A8-imperial-merino"]
+];
+const NAT=/^(100 |\d+ (organic |superwash |recycled |baby |mercerised )*(cotton|wool|merino|alpaca|silk|linen|mohair|cashmere|jute|ramie)(,|$))/,SYN=/acrylic|microfiber|polyamide|polyester|nylon|metallic/;
+const known=y=>!y[3].includes('?'),natural=y=>known(y)&&!SYN.test(y[3])&&!/viscose|bamboo/.test(y[3]);
+const fibOf=y=>{const c=y[3];return SYN.test(c)||/not stated/.test(c)?'syn':/linen/.test(c)?'linen':/mercerised|shiny/.test(c+y[0].toLowerCase())?'mcotton':/cotton/.test(c)?'cotton':/superwash/.test(c)?'merino':/wool|merino|alpaca|mohair|cashmere|silk|yak/.test(c)?'wool':'cotton'};
+const per50=y=>y[5]&&y[4]?y[5]/y[4]*50:0,wtOf=y=>{const m=per50(y);return!m?'':m>=230?'lace':m>=140?'sport':m>=104?'dk':m>=68?'worsted':'chunky'};
+const WN={lace:'Fine thread',sport:'Sport',dk:'DK (light)',worsted:'Worsted (medium)',chunky:'Chunky'},FG={cotton:'Cotton',linen:'Linen',merino:'Merino',wool:'Wool',alpaca:'Alpaca',silk:'Silk',mohair:'Mohair',acrylic:'Acrylic',bamboo:'Bamboo'};
+const SL={'Markovitch':SHOPS[0][1],'Leens Knit':SHOPS[1][1],Gdil:'https://gdil.co.il/collections/%D7%97%D7%95%D7%98%D7%99-%D7%A1%D7%A8%D7%99%D7%92%D7%94','Frida':SHOPS[4][1],Besrigata:'https://www.besrigata.co.il/product-category/wool/cotton/'};
+const url=y=>y[8].startsWith('http')?y[8]:y[8]?'https://www.markovitch.co.il/product/'+y[8]+'/':SL[y[1]];
+let st={q:'',f:'',s:'',w:'',b:'',nat:true,o:'p100',n:30};
+const need=(y,p)=>{if(!p||!y[5])return null;const n=Math.ceil(model(p).met/y[5]);return[n,n*y[7]]};
+function storeList(p){const L=CAT.map((y,i)=>[y,i]).filter(([y])=>(!st.nat||natural(y))&&(!st.f||y[3].includes(st.f))&&(!st.s||y[1]==st.s)&&(!st.w||wtOf(y)==st.w)&&(!st.b||y[2]==st.b)&&(!st.q||y.join(' ').toLowerCase().includes(st.q.toLowerCase()))),k=y=>st.o=='price'?y[7]:st.o=='name'?0:st.o=='pm'?(y[5]?y[7]/y[5]:9e9):(y[4]?y[7]/y[4]:9e9);L.sort((a,b)=>k(a[0])-k(b[0])||a[0][0].localeCompare(b[0][0]));
+ return`<p class="s">${L.length} yarns</p>${L.slice(0,st.n).map(([y,i])=>{const c=need(y,p),w=wtOf(y),fb=fibOf(y);return`<div class="yi"><div class="row sb"><a href="${esc(url(y))}" target="_blank" rel="noopener"><b>${esc(y[0])}</b></a><span class="price">₪${y[7]}</span></div><span>${esc(y[1])}${y[2]?` · ${esc(y[2])}`:''}</span><span>${/not stated/.test(y[3])?'Fibre not stated on the page':esc(y[3].replace('?','').replace(/(\d+) /g,'$1% '))+(known(y)?'':' <small>(check the label)</small>')}</span><small>${[y[4]&&`${y[4]} g`,y[5]&&`${y[5]} m`,w&&WN[w],y[6]&&`${y[6]} mm`,y[4]&&`₪${f1(y[7]/y[4]*100)} per 100 g`].filter(Boolean).join(' · ')||'Weight and length not shown on the page'}</small>${c?`<small><b>For ${esc(p.name)}: ${c[0]} balls, ₪${Math.round(c[1])}</b>${w&&w!=p.weight?`. It is ${WN[w].toLowerCase()}, your project is ${WN[p.weight].toLowerCase()}.`:''}</small>`:''}${known(y)&&fb=='wool'?'<small>Hand wash only. It can felt and shrink.</small>':known(y)&&/cotton/.test(y[3])?'<small>May lose a few percent in the first wash. Test a sample.</small>':''}<div class="row"><button data-a="ylike" data-i="${i}">I like it</button>${p&&fb!='syn'&&w!='lace'&&!/paper|jute|raffia|ramie/.test(y[3])?`<button data-a="yproj" data-i="${i}">Use in my project</button>`:''}</div></div>`}).join('')||'<p>No yarn fits these choices. Remove one of them.</p>'}${L.length>st.n?'<button data-a="more">Show more</button>':''}`}
+function storeUI(){const p=S.P[S.pid],o=(a,v,l)=>`<option value="">${l}</option>`+a.map(([k,n])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(n)}</option>`).join(''),cnt=k=>[...new Set(CAT.map(y=>y[k]).filter(Boolean))].sort().map(x=>[x,`${x} (${CAT.filter(y=>y[k]==x).length})`]);
+ return`<section class="card"><h2>Yarn store</h2><p>${CAT.length} yarns from ${cnt(1).length} shops in Israel. Prices were read from the shops' own pages in November and December 2026 and can change. Tap a name to open the shop.</p>
+ <label>Search<input id="sq" data-st="q" type="search" value="${esc(st.q)}" placeholder="merino, Nako, Markovitch"></label>
+ <div class="g2"><label>Fibre<select id="sf" data-st="f">${o(Object.entries(FG),st.f,'All')}</select></label><label>Thickness<select id="sw2" data-st="w">${o(Object.entries(WN),st.w,'All')}</select></label><label>Shop<select id="ss" data-st="s">${o(cnt(1),st.s,'All shops')}</select></label><label>Company<select id="sb" data-st="b">${o(cnt(2),st.b,'All companies')}</select></label></div>
+ <label>Order by<select id="so" data-st="o">${[['p100','Price for 100 g'],['pm','Price for a metre'],['price','Price of one ball'],['name','Name']].map(([k,n])=>`<option value="${k}" ${st.o==k?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="row"><input type="checkbox" id="sn" data-st="nat" ${st.nat?'checked':''}>Only 100% natural, as written by the shop</label></section>
+ <section class="card" id="slist">${storeList(p)}</section>
+ <section class="card"><h2>The shops</h2>${SHOPS.map(x=>`<div class="vid"><a href="${x[1]}" target="_blank" rel="noopener"><b>${x[0]}</b></a><span>${x[2]}</span></div>`).join('')}</section>`}
+function photoUI(p){const ai=p.ai,src=photoURL||(p.photo?'/_blob/'+p.photo:''),can=smp&&lim.images;return`<section class="card"><h2>1. The photo</h2>${src?`<img class="photo" id="ph" src="${esc(src)}" alt="Your photo" ${pickC>=0?'style="cursor:crosshair;outline:3px solid var(--acc)"':''}>`:''}
+ ${pickC>=0?`<p class="tip">Tap the photo exactly where this colour is. <button data-a="pickx" class="quiet">Cancel</button></p>`:''}
+ ${frag?`<p class="tip"><b>There are ${frag.length} different fabrics in this picture.</b> Which one do you want to make?</p><div class="g2">${frag.map((f,i)=>`<button class="pick sws" data-a="frag" data-i="${i}" ${busy?'disabled':''}><img src="${f.src}" alt="">${esc(f.name)}</button>`).join('')}</div>`:''}
+ ${busy=='read'?'<p class="tip" role="status">Copying the cut, the stitches and the colours. This can take up to a minute.</p>':''}
+ <label class="drop"><b>${src?'Choose another photo':'Add a photo'}</b><small>Close and in daylight, so every stitch is visible.</small><input type="file" id="file" accept="image/*"></label>
+ ${big&&!frag?`<button class="go" data-a="read" ${busy||!can?'disabled':''}>${ai?'Read it again':'Read my photo'}</button>${!can?'<p class="s">Reading photos needs you to be signed in to Claude on this page. You can choose everything yourself below.</p>':''}`:''}
+ ${ai?`${ai.crop?`<div class="duo"><figure><img src="${ai.crop}" alt="Close-up of your photo"><figcaption>Your photo</figcaption></figure><figure><img src="${swatch(txOf(p),p.stitch,colOf(p,'all').c[0],second(p,{id:'all'}))}" alt=""><figcaption>Your pattern: ${TX[txOf(p)].n}</figcaption></figure></div>`:''}
+  <div class="tip ok"><b>What I see</b><br>${esc(ai.look)}</div>${ai.note?`<div class="tip"><b>A detail you add by hand</b><br>${esc(ai.note)}</div>`:''}${ai.diff?`<div class="tip warn"><b>What will be different</b><br>${esc(ai.diff)}</div>`:''}<p class="s">Confidence: ${esc(ai.sure)}.${ai.alt&&TX[ai.alt]?` It could also be ${TX[ai.alt].n.toLowerCase()}.`:''} If the two pictures do not match, choose another pattern below.</p>`:''}
+ ${big?`<h3>Colours from the photo</h3><div class="row">${colOf(p,'all').c.map((c,i)=>`<button class="chip" data-a="pickc" data-i="${i}" aria-pressed="${pickC==i}"><span class="sw" style="background:${c}"></span>Colour ${i+1}</button>`).join('')}</div><small>Not exact? Tap a colour, then tap the right place in the photo.</small>`:''}</section>`}
+function newUI(){const p=S.draft;return`${photoUI(p)}
+ <section class="card"><h2>2. The pattern</h2><div class="g2">${picks('type',Object.entries(TYPES).map(([k,v])=>[k,...v]),p.type)}</div>${isTop(p)?`<h3>The cut</h3>${shapeUI(p)}`:''}
+ <h3>How the surface looks</h3><div class="g2">${txPick(p)}</div><h3>The stitch</h3><div class="g3">${stPick(p)}</div></section>
+ <section class="card"><h2>3. The yarn</h2><div class="g2">${picks('fibre',Object.entries(FIB).filter(f=>f[1].pick).map(([k,v])=>[k,v.n,v.t]),p.fibre)}</div>${sel('weight',Object.entries(WT).map(([k,v])=>[k,`${v.n}, ${v.hook} mm hook`]),p.weight,'Thickness','data-k="weight"')}</section>
+ <section class="card"><h2>4. The size</h2>${sizeUI(p)}</section>
+ <section class="card"><h2>5. Give it a name</h2><label>Project name<input id="pname" data-f="name" value="${esc(p.name)}" placeholder="${esc(auto(p))}" maxlength="60"></label><p>${nums(p)}</p><button class="go" data-a="create" ${busy?'disabled':''}>Create the project</button><button class="quiet" data-a="scrap">Throw this draft away</button></section>`}
+const auto=p=>{const t=TYPES[p.type][0].toLowerCase(),w=p.who.trim();return!w||/^me$/i.test(w)?'My '+t:`${t[0].toUpperCase()+t.slice(1)} for ${w}`};
+const nums=p=>{const B=model(p);return`About ${B.met} m of yarn, ${B.tot.toLocaleString('en')} stitches, roughly ${Math.max(1,Math.round(B.min/60))} hours for a beginner.`};
+function kinds(p,q){const r=q.rows[Math.min(at(p,q).r,q.rows.length-1)],a=[p.stitch];if(at(p,q).r==0)a.push('row1','base');if(q.tx!='plain')a.push(q.tx);if(r.y&&r.y<(q.rib||0)&&q.post)a.push('edge');if(q.rnd&&!q.late)a.push('round');if(r.k)a.push(r.k);if(r.k=='neck')a.push('dec');if(bands(p,q).length>1)a.push('color');return a}
+function makeUI(p,B){const q=B.find(x=>x.id==p.cur)||B[0],a=at(p,q),fin=a.r>=q.rows.length,r=q.rows[Math.min(a.r,q.rows.length-1)],go=p.go[q.id],L=S.look&&S.look.id==q.id?q.rows[S.look.i]:null,w=q.rnd?'Round':'Row';
+ const nx=q.rows.slice(a.r+1).findIndex(x=>x.k&&x.k!='row1'),bd=bands(p,q),bc=bd.find(b=>b.a>a.r+1),G=B.G,late=q.late&&!p.tasks.shoulders;
+ return`<div class="parts" role="group" aria-label="Parts">${B.map(x=>`<button data-a="part" data-id="${x.id}" aria-pressed="${x.id==q.id}">${x.name} · ${Math.round(doneSt(p,x)/x.tot*100)}%</button>`).join('')}</div>
+ <section class="card"><div class="row sb"><h2>${q.name}</h2><b>${fin?'Finished':`${w} ${a.r+1} of ${q.rows.length}`}</b></div>
+ ${late?'<p class="tip">This part comes after sewing the shoulders. You can look at it now and make it later.</p>':''}
+ ${fin?`<p class="now">This part is done. It should measure ${f1(q.cw*G.af[0]/G.on[0])} × ${f1(q.ch*G.af[1]/G.on[1])} cm now, before washing.</p><button class="go" data-a="next">What comes next</button>`:!go?`<p class="now">${esc(r.t)}<br><b>${r.n} stitches</b></p><button class="go" data-a="start">Start: ${q.name}</button>`:`<p class="now">${esc(r.t)}<br><b>${r.n} stitches in this ${w.toLowerCase()}</b></p>
+ <div class="count"><button data-a="st" data-d="-1" aria-label="One stitch back">−</button><div><div class="big">${a.s}<span class="s"> of ${r.n}</span></div><small>stitches</small></div><button data-a="st" data-d="1" aria-label="One stitch more">+</button></div>
+ <div class="g3"><button data-a="st" data-d="5">+5</button><button data-a="st" data-d="10">+10</button><button class="go" data-a="rowdone">${w} done</button></div>
+ <div class="count"><button data-a="rw" data-d="-1" aria-label="One row back">−</button><div><div class="big">${a.r}<span class="s"> of ${q.rows.length}</span></div><small>${w.toLowerCase()}s finished</small></div><button data-a="rw" data-d="1" aria-label="One row more">+</button></div>
+ ${undo.length?'<button class="quiet" data-a="undo">Undo the last change</button>':''}
+ ${bc&&bc.a-a.r-1<=4?`<p class="tip">New colour from ${w.toLowerCase()} ${bc.a}. <span class="sw" style="background:${bc.c};vertical-align:middle"></span></p>`:''}
+ ${nx>=0?`<p class="tip">Next change: ${w.toLowerCase()} ${a.r+2+nx}, ${({inc:'add stitches',dec:'take stitches away',neck:'divide for the shoulders',round:''})[q.rows[a.r+1+nx].k]}.</p>`:''}
+ <p class="s">On the hook now: about ${f1(r.n*10/G.on[0])} cm wide and ${f1((r.y+a.s/r.n)*10/G.on[1])} cm tall.</p>`}</section>
+ ${go&&!fin?`<section class="card"><label>Tell me where you are<input id="where" data-keep placeholder="row 12, stitch 30" autocomplete="off"></label><button data-a="where">Move me there</button><small>Arabic works too: صف 12 غرزة 30. Or write +3 or -2 for rows.</small><label>I counted this many stitches in the last finished ${w.toLowerCase()}<input id="cnt" data-keep type="number" inputmode="numeric" min="0" placeholder="${a.r?q.rows[a.r-1].n:r.n}"></label><button data-a="cnt" ${a.r?'':'disabled'}>Check my count</button></section>`:''}
+ <section class="card"><div class="row sb"><h3>The drawing</h3><small>Tap a row to look at it</small></div><canvas id="flat" role="img" aria-label="Flat drawing of ${q.name}. ${a.r} of ${q.rows.length} rows are finished."></canvas>
+ ${L?`<div class="tip"><b>Looking at ${w.toLowerCase()} ${L.i+1}</b> · ${L.n} stitches<br>${esc(L.t)}</div><div class="row"><button data-a="back">Back to my place</button><button class="quiet" data-a="here">I am here</button></div>`:''}
+ <details><summary>All rows of this part</summary>${rowsList(q,w)}</details></section>
+ <section class="card"><h3>Ask about this step</h3>${smp?`<textarea id="q" data-keep rows="2" aria-label="Your question" placeholder="My edge is getting narrow. What am I doing wrong?"></textarea><div class="row"><button data-a="ask" ${busy?'disabled':''}>${busy=='ask'?'Thinking…':'Ask Claude'}</button>${lim.images?`<label class="row" style="cursor:pointer"><input type="file" id="askf" accept="image/*" aria-label="Add a photo of my work" style="border:0;padding:8px 0"></label>`:''}</div>${askA?`<p class="tip" style="white-space:pre-wrap">${esc(askA)}</p>`:''}`:'<p class="s">Questions work when you open this page signed in to Claude.</p>'}</section>`}
+function rowsList(q,w){const o=[];q.rows.forEach((r,i)=>{const l=o[o.length-1];l&&l.t==r.t&&l.n==r.n?l.b=i+1:o.push({a:i+1,b:i+1,t:r.t,n:r.n})});return`<div class="stack" style="gap:8px">${o.map(x=>`<div><b>${w} ${x.a}${x.b>x.a?`–${x.b}`:''}</b> (${x.n} stitches) ${esc(x.t)}</div>`).join('')}</div>`}
+function planUI(p,B){const st=steps(p,B),left=B.reduce((a,q)=>a+q.tot-doneSt(p,q),0)/STI[p.stitch].mm,days=Math.ceil(left/p.pace),d=new Date;d.setDate(d.getDate()+days);let ap=0;
+ return`<section class="card"><h2>${pct(p,B)}% finished</h2><div class="bar"><i style="width:${pct(p,B)}%"></i></div><label>Minutes a day I crochet: <b id="paceV">${p.pace}</b><input type="range" id="pace" min="10" max="180" step="5" value="${p.pace}"></label><p id="when">${left>0?`About ${Math.max(1,Math.round(left/60))} hours of stitches left. At this pace: ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}, plus sewing and drying.`:'All the stitches are done. Now the finishing.'}</p></section>
+ <section class="card"><h2>The whole way</h2>${st.map((s,i)=>{const q=s.part&&B.find(x=>x.id==s.part),dn=q?at(p,q).r>=q.rows.length:p.tasks[s.id],on=!dn&&!ap;if(on)ap=1;
+  return`<div class="step"><span class="dot ${dn?'done':on?'on':''}"></span><span><b>${i+1}. ${s.n}</b>${q?`<br><small>${q.rows.length} ${q.rnd?'rounds':'rows'}, up to ${q.W} stitches</small>`:''}</span>${q?`<button data-a="gopart" data-id="${s.part}">${dn?'Look':p.go[s.part]?'Continue':'Start'}</button>`:`<label class="row" style="font-size:14px"><input type="checkbox" id="t-${s.id}" data-t="${s.id}" ${dn?'checked':''}>Done</label>`}</div>${s.how?`<details ${on?'open':''}><summary>How to do it</summary><ol>${s.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol>${s.id=='block'?`<p class="s" style="margin-top:8px"><b>Pin to these sizes</b></p><ul>${B.filter(q=>!q.late).map(q=>`<li>${q.name}: ${f1(q.top||q.cw)}${q.geo.t=='sleeve'?` cm at the top, ${f1(q.cuff)} at the cuff,`:' ×'} ${f1(q.ch)} cm${q.geo.t=='sleeve'?' long':''}</li>`).join('')}</ul>`:''}<button class="quiet" data-a="videos" data-k="${s.k}">Show me a video</button></details>`:''}`}).join('')}</section>
+ <section class="card"><button class="quiet" data-a="del">${delArm?'Tap again to delete this project for good':'Delete this project'}</button></section>`}
+const PAL=[['#f6b8c4','#fbe3b8','#b9dcec'],['#f9cdb5','#f6b8c4','#d9b8dc'],['#cfe8d5','#fbf0c4','#f9cdb5'],['#b9dcec','#cdd3f0','#f3cfdf'],['#fdf3e3','#ecd3bd','#c99f8c']];
+let colPart='all';
+function colUI(p,B){const c=p.col[colPart]||p.col.all,q=B.find(x=>x.id==colPart)||B.find(x=>x.id==p.cur)||B[0];
+ return`<section class="card"><h2>Colour and pattern</h2>${B.some(q=>doneSt(p,q))?'<p class="tip warn">You already started. A new pattern changes the rows from here.</p>':''}<details><summary>Pattern: ${TX[txOf(p)].n}</summary><div class="g2">${txPick(p)}</div></details><div class="parts">${[['all','Whole project'],...B.map(q=>[q.id,q.name])].map(([k,n])=>`<button data-a="colp" data-id="${k}" aria-pressed="${k==colPart}">${n}</button>`).join('')}</div>
+ <div class="g3">${[['solid','One colour'],['gradient','Gradient'],['stripes','Stripes']].map(([k,n])=>`<button class="pick" data-a="mode" data-v="${k}" aria-pressed="${c.mode==k}">${n}</button>`).join('')}</div>
+ <div class="row">${(c.mode=='solid'?c.c.slice(0,txOf(p)=='zigzag'?2:1):c.c).map((x,i)=>`<input type="color" id="c${i}" data-c="${i}" value="${x}" aria-label="Colour ${i+1}">`).join('')}${c.mode!='solid'?`<button data-a="cadd" ${c.c.length>5?'disabled':''}>Add</button><button data-a="cdel" ${c.c.length<3?'disabled':''}>Remove</button>`:''}${txOf(p)=='zigzag'&&c.mode!='solid'?`<label class="row">Zigzag<input type="color" id="cx2" data-x2 value="${second(p,{id:colPart})}"></label>`:''}</div>
+ <div class="row">${PAL.map((a,i)=>`<button data-a="pal" data-i="${i}" aria-label="Pastel set ${i+1}" style="width:74px;background:linear-gradient(90deg,${a.join(',')})"></button>`).join('')}</div>
+ ${c.mode!='solid'?`<label>${c.mode=='gradient'?'Yarn shades in the gradient':'Rows in each stripe'}: <b id="ckV">${c.k}</b><input type="range" id="ck" min="${c.mode=='gradient'?2:1}" max="${c.mode=='gradient'?12:16}" value="${c.k}"></label>`:''}</section>
+ <section class="card"><h3>When to change yarn: ${q.name}</h3>${bands(p,q).slice(0,60).map(b=>`<div class="row"><span class="sw" style="background:${b.c}"></span><span>${q.rnd?'Rounds':'Rows'} ${b.a}–${b.b}</span></div>`).join('')}<p class="s">For a softer change, work one row of the new shade, one row of the old, then continue with the new.</p></section>`}
+function yarnUI(p,B){const F=FIB[p.fibre],G=B.G,W=WT[p.weight],balls=Math.ceil(B.met/W.m50);
+ return`<section class="card"><h2>What to use</h2><div class="now"><b>${esc(F.n)}, ${W.n}</b><br>${esc(F.t)}<br>Hook ${W.hook} mm. About ${B.met} m, or ${balls} balls of 50 g with ${W.m50} m each.</div>${F.no?`<p class="tip warn">${F.no} This is not a yarn I would pick for you.</p>`:''}<p class="s">Buy it all together, with the same dye lot number on every label. Look for “100%” and no acrylic or polyester.</p>
+ ${sel('fibre',Object.entries(FIB).filter(f=>f[0]!='syn').map(([k,v])=>[k,v.n+(v.pick?'':' (may shrink)')]),p.fibre,'Fibre','data-k="fibre"')}${sel('weight',Object.entries(WT).map(([k,v])=>[k,v.n]),p.weight,'Thickness','data-k="weight"')}</section>
+ <section class="card"><h2>Before and after washing</h2><p>${G.real?'Your own washed sample sets every number in this project.':`Until you wash a sample, I assume ${F.w==0&&F.h>-.02?'almost no change':`${Math.abs(F.w*100)}% ${F.w>0?'wider':'narrower'} and ${Math.abs(F.h*100)}% ${F.h>0?'longer':'shorter'}`}. That is an estimate. Your sample is the truth.`}</p>
+ <div class="g2"><label>Stitches in 10 cm, before<input id="w-s" data-w="s" type="number" step="0.5" min="3" max="60" inputmode="decimal" value="${p.sw.s||''}" placeholder="${f1(G.on[0])}"></label><label>Rows in 10 cm, before<input id="w-r" data-w="r" type="number" step="0.5" min="2" max="60" inputmode="decimal" value="${p.sw.r||''}" placeholder="${f1(G.on[1])}"></label><label>Stitches in 10 cm, after<input id="w-S" data-w="S" type="number" step="0.5" min="3" max="60" inputmode="decimal" value="${p.sw.S||''}" placeholder="${f1(G.af[0])}"></label><label>Rows in 10 cm, after<input id="w-R" data-w="R" type="number" step="0.5" min="2" max="60" inputmode="decimal" value="${p.sw.R||''}" placeholder="${f1(G.af[1])}"></label></div>
+ ${+p.sw.s&&+p.sw.S&&p.sw.S/p.sw.s>1.04?'<p class="tip warn">This yarn got clearly smaller in the wash. I would choose another one.</p>':G.real?'<p class="tip ok">The washed sample is in. The rows are now calculated from it.</p>':''}</section>
+ <section class="card"><h2>Size and cut</h2>${B.some(q=>doneSt(p,q))?'<p class="tip warn">You already started. A new size changes the number of rows and stitches.</p>':''}${sizeUI(p)}${isTop(p)?`<details><summary>Change the cut</summary>${shapeUI(p)}</details>`:''}</section>
+ <section class="card"><div class="row sb"><h2>My yarn</h2><button data-a="yarnadd">Add yarn</button></div>${yarnList(1)}</section>
+ <section class="card"><h2>Where to buy in Israel</h2><p>See which yarn fits this project and what it costs in total.</p><button class="go" data-a="store">Open the yarn store</button>${SHOPS.filter(s=>F.no||s[3].includes(p.fibre)).map(s=>`<div class="vid"><a href="${s[1]}" target="_blank" rel="noopener"><b>${s[0]}</b></a><span>${s[2]}</span></div>`).join('')}<p class="s">Shop details checked in December 2026. Always read the fibre on the label.</p>${smp&&lim.webSearch?`<button data-a="shop" ${busy?'disabled':''}>${busy=='shop'?'Searching shops…':'Find this yarn now'}</button>`:''}${shopA}</section>`}
+function render(){const ae=document.activeElement,fid=ae&&ae.id,sv={};document.querySelectorAll('#main [data-keep]').forEach(e=>sv[e.id]=e.value);const sx=[...document.querySelectorAll('#main .shr,#main .parts')].map(e=>e.scrollLeft),od=[...document.querySelectorAll('#main details')].map(e=>e.open),wh=S.view+S.tab+S.pid;
+ if(S.view=='proj'&&!S.P[S.pid])S.view='home';if(S.view=='new'&&!S.draft)S.draft=fresh();const p=cur(),m=$('#main');$('#home').hidden=S.view=='home';$('#home').textContent=S.view=='store'&&S.back=='proj'?'Back':'All projects';$('#finB').hidden=S.view!='proj';$('#finB').textContent=S.fin?'My progress':'Finished look';$('#openB').textContent=S.open?'Put together':'Take apart';
+ if(S.view=='home')m.innerHTML=home();else if(S.view=='store')m.innerHTML=storeUI();else if(S.view=='new')m.innerHTML=newUI();else{const B=model(p);if(!B.some(q=>q.id==p.cur))p.cur=B[0].id;
+  m.innerHTML=`<h2>${esc(p.name)}</h2><div class="tabs" role="tablist">${[['make','Make'],['plan','Steps'],['col','Colour'],['yarn','Yarn & size']].map(([k,n])=>`<button role="tab" id="tab-${k}" data-a="tab" data-v="${k}" aria-selected="${S.tab==k}">${n}</button>`).join('')}</div>`+({make:makeUI,plan:planUI,col:colUI,yarn:yarnUI}[S.tab]||makeUI)(p,B)}
+ if(render.w==wh){document.querySelectorAll('#main .shr,#main .parts').forEach((e,i)=>e.scrollLeft=sx[i]||0);document.querySelectorAll('#main details').forEach((e,i)=>{if(od[i])e.open=true})}render.w=wh;
+ for(const k in sv){const e=document.getElementById(k);if(e&&sv[k])e.value=sv[k]}if(fid){const e=document.getElementById(fid);if(e&&e!=document.activeElement)e.focus({preventScroll:true})}
+ scene3();flat()}
+function flat(){const c=$('#flat');if(!c)return;const p=cur(),B=model(p),q=B.find(x=>x.id==p.cur),W=c.clientWidth,rt=(q.ch/q.cw)||1,H=Math.round(cl(W*rt,120,q.H>90?620:480)),dp=Math.min(2,devicePixelRatio||1);if(q.geo.t=='hat'){c.width=c.height=W*dp;ring(c,p,q);return}
+ c.width=W*dp;c.height=H*dp;c.style.height=H+'px';const dw=Math.min(W,H/rt*1.0),t=document.createElement('canvas');t.width=Math.round(dw*dp);t.height=H*dp;paint(p,{...q,full:0,rows:q.full&&q.geo.t!='sleeve'?q.rows.map(r=>({...r,x:0})):q.rows},t,false,S.look&&S.look.id==q.id?S.look.i:undefined);const X=(c.width-t.width)/2,g=c.getContext('2d');g.drawImage(t,X,0);
+ c.onclick=e=>{const b=c.getBoundingClientRect(),y=cl(Math.floor((1-(e.clientY-b.top)/b.height)*q.H),0,q.H-1),x=((e.clientX-b.left)*dp-X)/t.width*q.W,L=q.rows.filter(r=>r.y==y),r=L.find(r=>x>=r.x&&x<=r.x+r.n)||L[0];S.look={id:q.id,i:r.i};render()}}
+function ring(c,p,q){const g=c.getContext('2d'),W=c.width,o=W/2,k=(o-6)/(q.H+1),a=at(p,q);c.style.height=c.clientWidth+'px';q.rows.forEach((r,i)=>{const col=colAt(p,q,r.y),rad=(i+1)*k,seg=(f,t,on)=>{if(t<=f)return;const s=6.2832/r.n;for(let j=f;j<t;j++){g.strokeStyle=on?(j%2?col:mix(col,'#432f45',.13)):mix(col,'#ffffff',.65);g.lineWidth=k*.86;g.beginPath();g.arc(o,o,rad,j*s-1.57,(j+.9)*s-1.57);g.stroke()}};if(i<a.r)seg(0,r.n,1);else if(i==a.r){seg(0,a.s,1);seg(a.s,r.n,0);g.strokeStyle='#b83762';g.lineWidth=2;g.beginPath();g.arc(o,o,rad+k/2,0,6.3);g.stroke()}else seg(0,r.n,0);if(S.look&&S.look.i==i){g.strokeStyle='#432f45';g.lineWidth=3;g.beginPath();g.arc(o,o,rad,0,6.3);g.stroke()}});
+ c.onclick=e=>{const b=c.getBoundingClientRect(),d=Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)*W/b.width;S.look={id:q.id,i:cl(Math.round(d/k)-1,0,q.H-1)};render()}}
+
+/* ---------- moves ---------- */
+function setPos(r,s){const p=cur(),q=model(p).find(x=>x.id==p.cur),o=at(p,q);undo.push({pid:S.pid,id:q.id,o});if(undo.length>40)undo.shift();r=cl(r,0,q.rows.length);while(r<q.rows.length&&s>=q.rows[r].n){s-=q.rows[r].n;r++}while(s<0&&r>0){r--;s+=q.rows[r].n}s=r>=q.rows.length?0:Math.max(0,s);p.pos[q.id]={r,s};p.go[q.id]=p.go[q.id]||Date.now();S.look=null;save();if(r>=q.rows.length&&o.r<r)toast(q.name+' is finished. 잘했어요!');render()}
+function parse(t){t=t.toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const m=t.trim().match(/^([+-])\s*(\d+)/);if(m)return{d:(m[1]=='+'?1:-1)*m[2]};
+ const R=t.match(/(?:rows?|rounds?|صف|سطر|دورة|שורה|\br)\D{0,6}(\d+)/),T=t.match(/(?:stitch(?:es)?|\bst|غرزه|غرزة|غرز|עין|עיניים|\bs)\D{0,6}(\d+)/)||t.match(/(\d+)\s*(?:stitch|st\b|غرز|עיני)/),n=(t.match(/\d+/g)||[]).map(Number),fin=/finish|done|خلص|سيימ|סיימ|גמר/.test(t);
+ if(R||T)return{r:R?+R[1]:null,s:T?+T[1]:null,fin};if(n.length)return{r:n[0],s:n[1]??null,fin};return null}
+async function shrink(f){const i=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1300/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise((a,b)=>c.toBlob(x=>x?a(x):b(new Error('image')),'image/jpeg',.86))}
+const why=e=>e&&e.code=='rate_limited'?'Too many questions right now. Try again in a little while.':e&&e.code=='not_granted'?'Claude was not allowed to answer. You can still choose everything yourself.':'That did not work. Try once more.';
+const cut=(b,m=900,min=0)=>{const x=b[0]*big.width,y=b[1]*big.height,w=Math.max(8,(b[2]-b[0])*big.width),h=Math.max(8,(b[3]-b[1])*big.height),k=Math.max(Math.min(1,m/Math.max(w,h)),min?Math.min(4,min/Math.min(w,h)):0),c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(big,x,y,w,h,0,0,c.width,c.height);return c};
+const blob=c=>new Promise((a,b)=>c.toBlob(x=>x?a(x):b(new Error('image')),'image/jpeg',.92));
+const okBox=b=>Array.isArray(b)&&b.length==4&&b.every(n=>typeof n=='number'&&n>=0&&n<=1)&&b[2]-b[0]>.01&&b[3]-b[1]>.01;
+const inside=(o,b)=>[o[0]+b[0]*(o[2]-o[0]),o[1]+b[1]*(o[3]-o[1]),o[0]+b[2]*(o[2]-o[0]),o[1]+b[3]*(o[3]-o[1])];
+/* the yarn colour: the lit part of the strands, without the dark gaps and without glare */
+function yarnColor(box){const w=(box[2]-box[0])*.12,h=(box[3]-box[1])*.12,c=cut([box[0]+w,box[1]+h,box[2]-w,box[3]-h],150),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,P=[];for(let i=0;i<d.length;i+=4)P.push([d[i],d[i+1],d[i+2],d[i]*.3+d[i+1]*.59+d[i+2]*.11]);P.sort((a,b)=>a[3]-b[3]);const L=P.slice(Math.floor(P.length*.5),Math.ceil(P.length*.9)),m=[0,1,2].map(k=>L.map(p=>p[k]).sort((a,b)=>a-b)[L.length>>1]);return'#'+m.map(v=>v.toString(16).padStart(2,'0')).join('')}
+const far=(a,b)=>{a=hx(a);b=hx(b);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])};
+const FULL=[0,0,1,1];
+/* remove uneven light, so the patch can repeat over the whole model */
+function flatten(c){const w=c.width,h=c.height,s=document.createElement('canvas');s.width=s.height=8;const a=s.getContext('2d');a.imageSmoothingQuality='high';const m=document.createElement('canvas');m.width=m.height=40;const mg=m.getContext('2d');mg.imageSmoothingQuality='high';mg.drawImage(c,0,0,40,40);a.drawImage(m,0,0,8,8);const b=document.createElement('canvas');b.width=w;b.height=h;const g=b.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,w,h);const L=g.getImageData(0,0,w,h).data,x=c.getContext('2d'),I=x.getImageData(0,0,w,h),D=I.data,lu=(d,i)=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let t=0;for(let i=0;i<L.length;i+=4)t+=lu(L,i);t/=L.length/4;for(let i=0;i<D.length;i+=4){const k=cl(t/Math.max(12,lu(L,i)),.6,1.7);for(let n=0;n<3;n++)D[i+n]=Math.min(255,D[i+n]*k)}x.putImageData(I,0,0);return c}
+/* find where the stitches repeat and blend the ends there, so no edge shows */
+function seamless(c){for(const ver of[1,0]){const w=c.width,h=c.height,x=c.getContext('2d'),D=x.getImageData(0,0,w,h).data,N=ver?h:w,M=ver?w:h,ov=Math.round(N*.14),at=(a,b)=>D[(ver?a*w+b:b*w+a)*4+1];let best=1e18,T=Math.round(N*.8);
+  for(let t=Math.round(N*.55);t<=N-ov;t++){let e=0;for(let a=0;a<ov;a+=2)for(let b=0;b<M;b+=5)e+=Math.abs(at(a,b)-at(a+t,b));if(e<best){best=e;T=t}}
+  const o=document.createElement('canvas');o.width=ver?w:T;o.height=ver?T:h;const g=o.getContext('2d');g.drawImage(c,0,0);const f=document.createElement('canvas');f.width=ver?w:ov;f.height=ver?ov:h;const k=f.getContext('2d');k.drawImage(c,ver?0:-T,ver?-T:0);k.globalCompositeOperation='destination-in';const G=k.createLinearGradient(0,0,ver?0:ov,ver?ov:0);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=G;k.fillRect(0,0,f.width,f.height);g.drawImage(f,0,0);c=o}return c}
+async function read(box){const p=S.draft,pic=big;busy='read';pickC=-1;render();try{
+  const one=!!box,area=box||FULL,a=await smp.json([{role:'user',content:`This picture shows crocheted or knitted fabric. Find where things are. All boxes are [left, top, right, bottom] as fractions from 0 to 1 of this picture. Reply with JSON only:
+{"fabrics":[{"name":"3 to 5 simple words: colour and surface","box":[0,0,1,1]}],"item":[0,0,1,1],"type":"sweater|cardigan|vest|hat|scarf|bag|swatch","fit":"slim|regular|over","colors":[{"box":[0,0,0.1,0.1]}],"layout":"solid|gradient|stripes|figure","close":[[0,0,0.2,0.2],[0,0,0.2,0.2]]}
+fabrics: list EVERY separate fabric or sample that is not part of one garment, up to 8. A single garment, even with several colours, is ONE fabric. If the picture is a set or a collage, list each one with its exact box.
+item: the box around the crocheted item only.
+colors: one small box for each different YARN colour of the item, placed fully inside an area of only that colour, in good light, not on skin, background, text, buttons or deep shadow. From bottom to top of the item. At most 5. Shadows are not a new colour.
+layout: figure means a motif drawn with a second colour, such as a zigzag.
+close: two boxes where single stitches are sharpest, each covering roughly 8 to 14 stitches across.
+Simple English. Do not describe people.`}],{images:[await blob(cut(area,1500,one?700:0))],modelTier:'complex',cache:false});
+  if(big!=pic)return;const fr=(Array.isArray(a.fabrics)?a.fabrics:[]).filter(f=>f&&okBox(f.box)).slice(0,8);
+  if(!one&&fr.length>1){frag=fr.map(f=>({name:String(f.name||'Fabric').slice(0,60),box:f.box,src:cut(f.box,420).toDataURL('image/jpeg',.85)}));busy='';return render()}
+  const item=okBox(a.item)?inside(area,a.item):area,cl2=(Array.isArray(a.close)?a.close:[]).filter(okBox).slice(0,2).map(b=>inside(area,b));if(!cl2.length)cl2.push(inside(item,[.35,.35,.65,.65]));
+  const pc=[];(Array.isArray(a.colors)?a.colors:[]).filter(c=>c&&okBox(c.box)).slice(0,5).forEach(c=>{const h=yarnColor(inside(area,c.box));if(!pc.some(o=>far(o,h)<30))pc.push(h)});if(!pc.length)pc.push(yarnColor(inside(item,[.3,.3,.7,.7])));
+  const [b,h]=await Promise.all([smp.json([{role:'user',content:`Identify the stitch. Picture 1 is the whole fabric. The next pictures are enlarged close-ups of the same fabric. Trust the close-ups for the stitch. Reply with JSON only:
+{"craft":"crochet|knitting|unclear","evidence":"what the strands do in the close-ups, one sentence","tx":"plain|knit|rib|cable|moss|garter|zigzag","alt":"second most likely of the same list","stitch":"sc|hdc|dc","weight":"sport|dk|worsted|chunky","look":"2 short simple sentences for a beginner: what the surface looks like and how thick the yarn is","diff":"1 or 2 short simple sentences: what plain straight pieces in this pattern will do differently, or empty","sure":"low|medium|high"}
+How to tell the surfaces apart:
+knit = smooth columns of clear V shapes stacked on each other, no gaps, no raised lines.
+rib = raised vertical columns with a flatter ground between them, the columns stay straight.
+cable = raised ropes that cross over each other or twist. Any crossing means cable, even when there are ribs beside it.
+moss = small even dots or bumps in a checkerboard, no lines.
+garter = horizontal raised ridges or waves across the fabric.
+zigzag = a second colour drawn as a wave, zigzag or motif inside the rows.
+plain = ordinary crochet rows, with posts and a chain of small loops on top of each row.
+stitch, from the height of one row against the width of one stitch: about equal = sc, one and a half = hdc, twice or more, with visible posts = dc. For cable use dc. For rib use dc or hdc. For knit and moss use sc.
+Say in diff if the original has lace, granny squares, a toy shape or anything this list cannot make. Say low when the stitches are not sharp. Do not describe people.`}],{images:[await blob(cut(item,1300,500)),...await Promise.all(cl2.map(x=>blob(cut(x,1000,640))))],modelTier:'complex',cache:false}),smp.json([{role:'user',content:`Measure the cut of this garment so that a 3D model can copy it. Boxes are [left, top, right, bottom] as fractions from 0 to 1 of this picture. Reply with JSON only:
+{"garment":true,"neck":"crew|v|turtle|boat|scoop","sleeve":"long|q3|elbow|short|none","sleeveShape":"taper|straight|balloon|bell","hem":"rib|deep|plain","cuff":"rib|deep|plain","flat":true,"body":[0,0,1,1],"length":"cropped|waist|hip|long","trim":null,"sleeves":null,"stripe":0,"fabric":[0,0,0.2,0.2],"across":15,"note":""}
+garment: false if this is only a piece of fabric and not a whole garment.
+neck: turtle is any standing or folded high collar. boat is wide and shallow. scoop is deep and round.
+sleeveShape: taper narrows evenly to the wrist. straight keeps its width. balloon is full and gathered into a tight cuff. bell opens wide at the end.
+hem and cuff: rib is a normal ribbed edge up to 7 cm, deep is clearly longer, plain has no ribbing.
+flat: true if it lies flat or hangs facing the camera, false if a person wears it.
+body: the box of the body only, without the sleeves, from the top of the shoulder to the lower edge.
+length: where the lower edge falls: cropped above the waist, waist, hip, long below the hip.
+trim: a small box inside the ribbed edges or neckband if they have a clearly DIFFERENT yarn colour from the body, else null. sleeves: a small box on the sleeve if the sleeves are a clearly different colour, else null.
+stripe: if there are even stripes, the height of one stripe divided by the height of the body, else 0.
+fabric: the largest clean, evenly lit, unfolded area of the main pattern on the body, square to the camera, without edges, ribbing, seams, buttons, hair, hands, text or background. It should show 12 to 30 stitches across.
+across: how many stitches fit across the fabric box.
+note: one short simple sentence about a detail of the cut that the lists above cannot show, such as a hood, a collar, buttons, pockets or a zip. Empty if none. Do not describe people.`}],{images:[await blob(cut(item,1500,600))],modelTier:'complex',cache:false}).catch(()=>({}))]);
+  if(big!=pic)return;const pk=(v,o,d)=>o[v]?v:d;p.type=pk(a.type,TYPES,p.type);p.fit=pk(a.fit,FIT,p.fit);p.weight=pk(b.weight,WT,p.weight);p.tx=pk(b.tx,TX,'plain');p.stitch=pk(b.stitch,STI,p.stitch);if(!TX[p.tx].st.includes(p.stitch))p.stitch=TX[p.tx].st[0];
+  const fg=p.tx=='zigzag'||a.layout=='figure',mode=pc.length<2||fg?'solid':a.layout=='stripes'?'stripes':a.layout=='gradient'?'gradient':'stripes';p.col={all:{mode,c:pc.length>1?pc:[pc[0],mix(pc[0],'#ffffff',.55)],k:mode=='gradient'?Math.max(4,pc.length*2):6}};
+  const kn=b.craft=='knitting'?'The photo looks knitted with two needles. This app works with a hook, so you get the closest crochet pattern. ':'';
+  if(isTop(p)&&h.garment!==false){const inS=(k,v,d)=>SHP[k][v]?v:d,bd=okBox(h.body)?h.body:null;p.sh={neck:inS('neck',h.neck,'crew'),sl:inS('sl',h.sleeve,'long'),ss:inS('ss',h.sleeveShape,'taper'),hem:inS('hem',h.hem,'rib'),cuff:inS('cuff',h.cuff,'rib'),len:{cropped:.74,waist:.88,hip:1,long:1.25}[h.length]||1};
+   if(h.flat&&bd){const pw=(item[2]-item[0])*big.width,ph=(item[3]-item[1])*big.height,rt=((bd[3]-bd[1])*ph)/((bd[2]-bd[0])*pw),w=(p.m.chest+EASE[p.fit])/2;p.sh.len=cl(w*rt/p.m.length,.6,1.5)}
+   if(p.sh.sl=='none'&&p.type=='sweater')p.type='vest';if(okBox(h.trim)){const c=yarnColor(inside(item,h.trim));if(far(c,pc[0])>45)p.col.all.trim=c}if(okBox(h.sleeves)&&pc.length<2){const c=yarnColor(inside(item,h.sleeves));if(far(c,pc[0])>45)p.col.sleeveL=p.col.sleeveR={mode:'solid',c:[c,c],k:6}}}
+  if(mode=='stripes'&&h.stripe>.01&&h.stripe<.6)p.col.all.k=Math.max(1,Math.round(h.stripe*(model(p)[0]||{H:60}).H));
+  {const f0=inside(item,okBox(h.fabric)?h.fabric:[.4,.4,.6,.6]),fw=f0[2]-f0[0],fh=f0[3]-f0[1],fb=[f0[0]+fw*.06,f0[1]+fh*.09,f0[2]-fw*.06,f0[3]-fh*.09],c0=flatten(cut(fb,460,300)),c=seamless(c0),bd=okBox(h.body)?h.body:[0,0,1,1],B=model(p),wide=B[0].cw,cm=isTop(p)&&h.garment!==false?(fb[2]-fb[0])/((bd[2]-bd[0])*(item[2]-item[0]))*wide*(h.flat?1:.86):cl((+h.across||15)*.88,4,90)*B[0].cw/B[0].W;p.fab={src:c.toDataURL('image/jpeg',.86),cm:cl(cm,2,60)*c.width/c0.width,c:yarnColor(fb),multi:fg||(pc.length>1&&mode=='solid')};p.fabOff=p.tx=='cable'}
+  spin=false;goal=ang=.3;p.ai={note:String(h.note||'').slice(0,200),look:String(b.look||'').slice(0,500),diff:(kn+String(b.diff||'')).slice(0,600),sure:['low','medium','high'].includes(b.sure)?b.sure:'low',alt:b.alt!=p.tx?b.alt:'',crop:cut(cl2[0],360,240).toDataURL('image/jpeg',.8)};frag=null}catch(e){toast(why(e))}if(big==pic){busy='';keep();render()}}
+async function create(){const p=S.draft;busy='save';if(p.fab&&p.fab.src&&assets)try{const b=await(await new Promise((a,b)=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);a(blob(c))};i.onerror=b;i.src=p.fab.src}));p.fab={...p.fab,id:(await assets.upload(b)).id};delete p.fab.src}catch(e){}
+ if(photoBlob&&assets&&!p.photo)try{p.photo=(await assets.upload(photoBlob)).id}catch(e){toast('The photo was not saved, but the project is.')}busy='';const id=nid();p.name=p.name.trim()||auto(p);p.cur=model(p)[0].id;S.P[id]=p;S.pid=id;S.draft=null;photoBlob=big=frag=null;pickC=-1;photoURL='';S.view='proj';S.tab='plan';save();render();scrollTo(0,0)}
+async function ask(){const q=$('#q').value.trim(),f=$('#askf')&&$('#askf').files[0];if(!q&&!f)return toast('Write a question or add a photo first.');const p=cur(),B=model(p),x=B.find(y=>y.id==p.cur),a=at(p,x),r=x.rows[Math.min(a.r,x.rows.length-1)];busy='ask';askA='';let im;try{im=f?[await shrink(f)]:null}catch(e){}render();
+ try{const o=await smp([{role:'user',content:`You help a crochet beginner in the middle of a project. Use short, simple sentences, at most 120 words, plain text without markdown. Answer in the language of the question. US stitch names. Say when you are not sure.
+Project: ${TYPES[p.type][0]}, ${STI[p.stitch].n}, ${FIB[p.fibre].n}, ${WT[p.weight].n}, hook ${WT[p.weight].hook} mm. Part: ${x.name}. ${a.r} of ${x.rows.length} rows finished, ${a.s} stitches into the next row, which should have ${r.n} stitches. That row says: ${r.t}
+Question: ${q||'Look at the photo of my work. Is it going well, and what should I fix?'}`}],im?{images:im}:{});askA=o.text;$('#q')&&($('#q').value='')}catch(e){toast(why(e))}busy='';render()}
+async function shop(){const p=cur(),B=model(p);busy='shop';render();try{const o=await smp(`Search for yarn that can be bought today in Israel, online or in a shop: 100% ${FIB[p.fibre].n}, thickness ${WT[p.weight].n}, about ${B.met} metres needed. Natural fibre only: no acrylic, polyester or nylon, and nothing that shrinks when washed. Give up to 4 products. For each, one line: product name, shop, metres and grams per ball, price in shekels if shown, whether the fibre content was stated on the page. Plain text, no markdown. If you are not sure something is in stock, say so.`,{webSearch:true});
+  shopA=`<p class="tip" style="white-space:pre-wrap">${esc(o.text)}</p>${(o.sources||[]).filter(s=>/^https?:\/\//.test(s.url)).slice(0,6).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}`}catch(e){toast(why(e))}busy='';render()}
+function videos(k){const p=S.view=='proj'?cur():null,ks=k?[k]:p?(S.tab=='make'?kinds(p,model(p).find(q=>q.id==p.cur)):S.tab=='col'?['color']:S.tab=='yarn'?['swatch','wash']:['plan','join','sleeve','block']):['base','swatch'],hit=V.filter(v=>v.for.some(f=>ks.includes(f))),rest=V.filter(v=>!hit.includes(v));
+ const li=a=>a.map(v=>`<div class="vid"><a href="https://www.youtube.com/watch?v=${v.id}${v.t?`&t=${v.t}s`:''}" target="_blank" rel="noopener"><b>${esc(v.n)}</b></a><span>${v.w}</span><small>${v.by} · ${v.at?`starts at ${v.at}`:`${v.len}, watch it all`}</small></div>`).join('');
+ dlg(`<h2>Videos for this step</h2>${li(hit)}<p class="s">These videos use US stitch names. In UK videos, single crochet is called double crochet, and double crochet is called treble.</p><details><summary>All the other videos</summary>${li(rest)}</details>`)}
+function dlg(h){$('#dlgIn').innerHTML=h+'<button data-a="close">Close</button>';if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0}
+const A={home(){if(S.view=='store'&&S.back=='proj'&&S.P[S.pid]){S.view='proj';return}S.view='home';S.fin=false;S.look=null},new(){S.view='new';S.draft=S.draft||fresh();scrollTo(0,0)},openp(d){S.pid=d.id;S.view='proj';S.tab='make';S.fin=false;askA=shopA='';colPart='all';undo=[];scrollTo(0,0)},
+ scrap(){S.draft=null;photoBlob=big=frag=null;pickC=-1;photoURL='';S.view='home'},tab(d){S.tab=d.v;delArm=false},part(d){cur().cur=d.id;face(d.id);S.look=null;save()},gopart(d){const p=cur();p.cur=d.id;face(d.id);p.go[d.id]=p.go[d.id]||Date.now();S.tab='make';S.fin=false;S.look=null;save();scrollTo(0,0)},
+ start(){const p=cur();p.go[p.cur]=Date.now();save()},next(){S.tab='plan'},st(d){const p=cur(),a=at(p,model(p).find(q=>q.id==p.cur));setPos(a.r,a.s+ +d.d);return 1},rw(d){const p=cur(),a=at(p,model(p).find(q=>q.id==p.cur));setPos(a.r+ +d.d,d.d<0?0:a.s);return 1},rowdone(){const p=cur(),a=at(p,model(p).find(q=>q.id==p.cur));setPos(a.r+1,0);return 1},
+ undo(){const u=undo.pop();if(u&&u.pid==S.pid){cur().pos[u.id]=u.o;cur().cur=u.id;save()}},back(){S.look=null},here(){setPos(S.look.i,0);return 1},
+ where(){const v=parse($('#where').value),p=cur(),q=model(p).find(q=>q.id==p.cur),a=at(p,q);if(!v)return toast('Write it like this: row 12, stitch 30'),1;$('#where').value='';if('d'in v)setPos(a.r+v.d,0);else{const r=v.r==null?a.r:v.r-(v.fin&&v.s==null?0:1);if(r>q.rows.length||r<0)return toast(`${q.name} has ${q.rows.length} rows.`),1;if(v.s!=null&&r<q.rows.length&&v.s>q.rows[r].n)return toast(`That row has only ${q.rows[r].n} stitches.`),1;setPos(r,v.s||0)}toast('Got it. I moved your place.');return 1},
+ cnt(){const n=+$('#cnt').value,p=cur(),q=model(p).find(q=>q.id==p.cur),w=q.rows[at(p,q).r-1].n;if(!$('#cnt').value)return 1;const d=w-n,k=Math.abs(d),s=k==1?'stitch':'stitches';dlg(`<h2>${d?`${k} ${s} ${d>0?'missing':'too many'}`:'Exactly right'}</h2><p>${!d?`${n} stitches. Go on to the next row.`:d>0?`There should be ${w}. Usually the last stitch of the row was skipped. ${k<=2?`In the next row, put 2 stitches into one, ${k} time${k>1?'s':''}, near the edge.`:'Pull back this row and count again. It is quicker than fixing it later.'}`:`There should be ${w}. Usually two stitches went into the first or last stitch. ${k<=2?`In the next row, work 2 stitches together, ${k} time${k>1?'s':''}, near the edge.`:'Pull back this row and count again.'}`}</p>`);return 1},
+ set(d){const p=cur();p[d.k]=d.v;S.view=='proj'?save():keep()},view(d){spin=false;const v=+d.v;goal=v+Math.round((ang-v)/6.2832)*6.2832;tilt=.08;zoom=1;dirty=true;return 1},open(){S.open=!S.open;$('#openB').textContent=S.open?'Put together':'Take apart';return 1},fin(){S.fin=!S.fin},zin(){zoom=cl(zoom*1.25,.6,4);dirty=true;return 1},zout(){zoom=cl(zoom/1.25,.6,4);dirty=true;return 1},
+ videos(d){videos(d.k);return 1},close(){$('#dlg').close();return 1},read(){read();return 1},fab(){const p=cur();p.fabOff=!p.fabOff;S.view=='proj'?save():keep()},sh(d){const p=cur();p.sh={...shOf(p),[d.k]:d.v};if(p.type=='sweater'&&p.sh.sl!='none'&&p.sh.ss=='bell')p.sh.cuff='plain';S.view=='proj'?save():keep()},frag(d){read(frag[d.i].box);return 1},pickc(d){pickC=+d.i;setTimeout(()=>$('#ph')?.scrollIntoView({block:'center',behavior:'smooth'}),50)},pickx(){pickC=-1},tx(d){const p=cur();p.tx=d.v;if(!TX[d.v].st.includes(p.stitch))p.stitch=TX[d.v].st[0];S.view=='proj'?save():keep()},store(){S.back=S.view;const p=S.view=='proj'&&cur();if(p){st.w=p.weight;st.o='pm'}else{st.w='';st.o='p100'}S.view='store';scrollTo(0,0)},more(){st.n+=30;$('#slist').innerHTML=storeList(S.P[S.pid]);return 1},ylike(d){const y=CAT[d.i],id=nid();S.Y[id]={name:y[0]+', '+y[1],fibre:fibOf(y),weight:wtOf(y)||'dk',m:0,color:'#f6b8c4',st:'like',price:y[7]};save('Y',id);toast('Added to the yarns you like')},yproj(d){const y=CAT[d.i],p=S.P[S.pid];if(!p)return;p.fibre=fibOf(y);if(wtOf(y))p.weight=wtOf(y);p.sw={};S.view='proj';S.tab='yarn';save();toast(`${y[0]} is now in ${p.name}`)},create(){create();return 1},ask(){ask();return 1},shop(){shop();return 1},
+ colp(d){colPart=d.id;if(d.id!='all')cur().cur=d.id},mode(d){edC(c=>{c.mode=d.v;if(d.v!='solid'&&c.c.length<2)c.c.push('#fbe3b8');c.k=d.v=='stripes'?4:6})},pal(d){edC(c=>{c.c=[...PAL[d.i]];if(c.mode=='solid')c.c=[PAL[d.i][0],PAL[d.i][1]]})},cadd(){edC(c=>c.c.push('#cdd3f0'))},cdel(){edC(c=>c.c.pop())},
+ del(){if(!delArm){delArm=true;return}delArm=false;const id=S.pid;S.view='home';erase('P',id)},ydel(d){erase('Y',d.id)},yuse(d){const y=S.Y[d.id],p=cur();if(FIB[y.fibre].no)toast(FIB[y.fibre].no);if(y.fibre!='syn')p.fibre=y.fibre;p.weight=y.weight;p.col.all={mode:'solid',c:[y.color,'#fbe3b8'],k:4};p.sw={};save();const n=model(p).met;if(y.m)toast(+y.m>=n?`Enough: you have ${+y.m} m and need about ${n} m.`:`You have ${+y.m} m and need about ${n} m.`)},
+ yarnadd(){dlg(`<h2>Add yarn</h2><label>Name<input id="yn" maxlength="60" placeholder="Name on the label"></label>${sel('yf',Object.entries(FIB).map(([k,v])=>[k,v.n]),'mcotton','Fibre on the label')}${sel('yw',Object.entries(WT).map(([k,v])=>[k,`${v.n}, ${v.hook} mm hook`]),'dk','Thickness')}<div class="g2"><label>Metres in total<input id="ym" type="number" min="0" inputmode="numeric"></label><label>Colour<br><input id="yc" type="color" value="#f6b8c4"></label></div>${sel('ys',[['have','I have it'],['like','I like it']],'have','This yarn')}<button class="go" data-a="ysave">Save</button>`);return 1},
+ ysave(){const id=nid();S.Y[id]={name:$('#yn').value.trim()||'My yarn',fibre:$('#yf').value,weight:$('#yw').value,m:+$('#ym').value||0,color:$('#yc').value,st:$('#ys').value};save('Y',id);$('#dlg').close();const F=FIB[S.Y[id].fibre];if(F.no)toast(F.no)}};
+function edC(f){const p=cur(),c=JSON.parse(JSON.stringify(S.view!='new'&&p.col[colPart]||p.col.all));f(c);if(colPart=='all'||S.view=='new')p.col={all:c};else p.col[colPart]=c;save()}
+document.addEventListener('click',e=>{if(e.target.id=='ph'&&pickC>=0&&big){const b=e.target.getBoundingClientRect(),k=Math.min(b.width/big.width,b.height/big.height),x=((e.clientX-b.left-(b.width-big.width*k)/2)/k)/big.width,y=((e.clientY-b.top-(b.height-big.height*k)/2)/k)/big.height;if(x>=0&&x<=1&&y>=0&&y<=1){const q=.012,h=yarnColor([cl(x-q,0,1),cl(y-q,0,1),cl(x+q,0,1),cl(y+q,0,1)]),i=pickC;pickC=-1;edC(c=>c.c[i]=h);keep();return render()}}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(!A[b.dataset.a](b.dataset)){keep();render()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='where')A.where();if(e.key=='Enter'&&e.target.id=='cnt')A.cnt()});
+document.addEventListener('input',e=>{const t=e.target,p=cur();if(t.dataset.st){st[t.dataset.st]=t.type=='checkbox'?t.checked:t.value;st.n=30;$('#slist').innerHTML=storeList(S.P[S.pid]);return}if(!p)return;if(t.dataset.f){p[t.dataset.f]=t.value;S.view=='proj'?save():keep()}if(t.id=='slen')$('#lenV').textContent=f1(p.m.length*t.value+(p.fit=='over'?4:p.fit=='slim'?-1:0));if(t.id=='pace')$('#paceV').textContent=t.value;if(t.id=='ck')$('#ckV').textContent=t.value});
+document.addEventListener('change',async e=>{const t=e.target,p=cur();if(t.id=='file'){const f=t.files[0];if(!f)return;try{const i=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2600/Math.max(i.width,i.height));big=document.createElement('canvas');big.width=i.width*k;big.height=i.height*k;big.getContext('2d').drawImage(i,0,0,big.width,big.height);frag=null;pickC=-1;busy='';photoBlob=await shrink(f);if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(photoBlob);delete p.photo;delete p.ai}catch(x){toast('This picture could not be opened. Try a JPG or PNG.')}return render()}
+ if(!p||t.id=='askf')return;const S2=()=>{S.view=='proj'?save():keep();render()};
+ if(t.dataset.k){p[t.dataset.k]=t.value;S2()}else if(t.id=='pre'){p.pre=t.value;if(BODY[t.value])p.m=body(t.value);S2()}else if(t.dataset.m){const v=+t.value;if(v>=8&&v<=200){p.m={...p.m,[t.dataset.m]:v};p.pre='Own'}else toast('Write a number between 8 and 200 cm.');S2()}else if(t.dataset.w){const v=+t.value;p.sw={...p.sw,[t.dataset.w]:v>=2&&v<=60?v:''};S2()}else if(t.dataset.t){p.tasks[t.dataset.t]=t.checked;S2()}else if(t.id=='slen'){p.sh={...shOf(p),len:+t.value};S2()}else if(t.id=='pace'){p.pace=+t.value;S2()}else if(t.dataset.c!=null){edC(c=>c.c[+t.dataset.c]=t.value);render()}else if(t.dataset.x2!=null){edC(c=>c.x2=t.value);render()}else if(t.id=='ck'){edC(c=>c.k=+t.value);render()}else if(t.dataset.f)render()});
+let rw=0;const ro=new ResizeObserver(()=>{const w=$('#main').clientWidth;if(w!=rw){rw=w;flat()}});ro.observe($('#main'));
+
+/* ---------- start ---------- */
+const boot=d=>{if(d&&d.view&&d.view!='store')Object.assign(S,{view:d.view,pid:d.pid,tab:d.tab,draft:d.draft||S.draft});start3();render()};
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({view:S.view,pid:S.pid,tab:S.tab,draft:S.draft}));if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+(async()=>{const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('sample').then(async s=>{smp=s;if(s)try{lim=await s.limits()||{}}catch(e){}if(s)render()});use('assets').then(a=>assets=a);
+ const [d,u]=await Promise.all([use('db'),use('user')]);if(d&&u)try{uid=await u.id();db=d}catch(e){}if(!db||!uid){db=null;return sync('Kept on this device')}
+ try{for(const[k,n]of[['P','projects'],['Y','yarns']]){const r=await db.collection(`data/users/${uid}/lists/${n}`).get(),on={};r.docs.forEach(x=>on[x.id]=JSON.parse(JSON.stringify(x.data())));if(r.metadata&&r.metadata.fromCache&&!r.docs.length)throw 0;
+   for(const id in on)if(!S[k][id]||!(S[k][id].d&&S[k][id].u>on[id].u))S[k][id]=on[id];for(const id in S[k])if(!on[id]&&!S[k][id].d)delete S[k][id]}
+  loaded=true;keep();sync('Saved');for(const k of['P','Y'])for(const id in S[k])if(S[k][id].d)push(k,id);render()}catch(e){sync('Kept on this device. Your online copy did not open.')}})();
+}
+</script></body></html>
