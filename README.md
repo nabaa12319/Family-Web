@@ -16,3 +16,7 @@ These parts need the version inside Claude: reading a photo, asking questions, s
 ## Yarn prices
 
 Read from the shops' pages in November and December 2026. They can change.
+
+# Heba explorer game
+
+A 3D animal tracking game in Arabic, in the `heba` folder. It needs a web server (GitHub Pages works); opening the file by double-click will not run it. Progress is kept in the browser on that device only. Photo credits are inside the game, in the tent menu.
